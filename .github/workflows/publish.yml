@@ -1,0 +1,94 @@
+name: publish
+
+# Only a release that somebody made on GitHub publishes something. See RELEASING.md.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      file: ${{ steps.verify.outputs.file }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Only what is in main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: The tag, the version and the changelog
+        id: verify
+        run: node scripts/verify-release.mjs
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+          RELEASE_PRIVATE: ${{ github.event.repository.private }}
+
+  check:
+    needs: release
+    uses: ./.github/workflows/check.yml
+
+  pack:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Pack, install and use all packages
+        run: pnpm test:package
+
+      - name: Keep the one that was released
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: .artifacts/${{ needs.release.outputs.file }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  # What was tested is published, and not built again.
+  publish:
+    needs: [release, check, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      - name: Get the package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Publish
+        run: npm publish "./$FILE" --access public --provenance --tag "$NPM_TAG"
+        env:
+          FILE: ${{ needs.release.outputs.file }}
+          NPM_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
