@@ -1,0 +1,121 @@
+{
+  "name": "@priemskiyyy/dock",
+  "version": "0.0.0",
+  "description": "Webhooks among your jobs: checked, stored, answered, and then done by a worker. Right when they come twice, late, in the wrong order, or never.",
+  "keywords": [
+    "webhooks",
+    "stripe",
+    "github",
+    "shopify",
+    "twilio",
+    "standard-webhooks",
+    "job-queue",
+    "typescript",
+    "relay",
+    "dock",
+    "tanstack-intent"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/priemskiyyy/relay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/relay.git",
+    "directory": "packages/dock"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/relay/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "default": "./dist/testing.js"
+    },
+    "./github": {
+      "types": "./dist/senders/github.d.ts",
+      "import": "./dist/senders/github.js",
+      "default": "./dist/senders/github.js"
+    },
+    "./linear": {
+      "types": "./dist/senders/linear.d.ts",
+      "import": "./dist/senders/linear.js",
+      "default": "./dist/senders/linear.js"
+    },
+    "./paddle": {
+      "types": "./dist/senders/paddle.d.ts",
+      "import": "./dist/senders/paddle.js",
+      "default": "./dist/senders/paddle.js"
+    },
+    "./revenuecat": {
+      "types": "./dist/senders/revenuecat.d.ts",
+      "import": "./dist/senders/revenuecat.js",
+      "default": "./dist/senders/revenuecat.js"
+    },
+    "./shopify": {
+      "types": "./dist/senders/shopify.d.ts",
+      "import": "./dist/senders/shopify.js",
+      "default": "./dist/senders/shopify.js"
+    },
+    "./slack": {
+      "types": "./dist/senders/slack.d.ts",
+      "import": "./dist/senders/slack.js",
+      "default": "./dist/senders/slack.js"
+    },
+    "./standard": {
+      "types": "./dist/senders/standard.d.ts",
+      "import": "./dist/senders/standard.js",
+      "default": "./dist/senders/standard.js"
+    },
+    "./stripe": {
+      "types": "./dist/senders/stripe.d.ts",
+      "import": "./dist/senders/stripe.js",
+      "default": "./dist/senders/stripe.js"
+    },
+    "./telegram": {
+      "types": "./dist/senders/telegram.d.ts",
+      "import": "./dist/senders/telegram.js",
+      "default": "./dist/senders/telegram.js"
+    },
+    "./twilio": {
+      "types": "./dist/senders/twilio.d.ts",
+      "import": "./dist/senders/twilio.js",
+      "default": "./dist/senders/twilio.js"
+    },
+    "./whatsapp": {
+      "types": "./dist/senders/whatsapp.d.ts",
+      "import": "./dist/senders/whatsapp.js",
+      "default": "./dist/senders/whatsapp.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit --exactOptionalPropertyTypes false"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/relay": "workspace:^"
+  },
+  "devDependencies": {
+    "@priemskiyyy/relay": "workspace:*"
+  }
+}
