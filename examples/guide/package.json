@@ -1,0 +1,24 @@
+{
+  "name": "example-guide",
+  "private": true,
+  "type": "module",
+  "description": "The samples of the docs which the shop has no use for. Each of them runs in a test.",
+  "scripts": {
+    "lint:typescript": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@priemskiyyy/relay": "workspace:*",
+    "@priemskiyyy/relay-effect": "workspace:*",
+    "@priemskiyyy/relay-postgres": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "effect": "4.2.2",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}
