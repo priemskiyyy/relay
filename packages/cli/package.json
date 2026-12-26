@@ -1,0 +1,53 @@
+{
+  "name": "@priemskiyyy/relay-cli",
+  "version": "0.0.0",
+  "description": "The relay command: what is wrong with the jobs, why one of them does not run, how to take the failed ones again, and how to try a webhook.",
+  "keywords": [
+    "cli",
+    "job-queue",
+    "webhooks",
+    "postgres",
+    "relay"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/priemskiyyy/relay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/relay.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/relay/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "relay": "./dist/relay.js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit && tsc --noEmit -p bun && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit",
+    "test:bun": "bun test --timeout 30000 bun/"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/relay": "workspace:^",
+    "@priemskiyyy/relay-postgres": "workspace:^"
+  },
+  "devDependencies": {
+    "@priemskiyyy/dock": "workspace:*",
+    "@priemskiyyy/relay": "workspace:*",
+    "@priemskiyyy/relay-postgres": "workspace:*",
+    "@types/bun": "1.5.0",
+    "postgres": "4.3.0"
+  }
+}
