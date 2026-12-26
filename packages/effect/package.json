@@ -1,0 +1,60 @@
+{
+  "name": "@priemskiyyy/relay-effect",
+  "version": "0.0.0",
+  "description": "Relay for Effect: orders join the transaction of the fiber, and a worker needs what its handlers need.",
+  "keywords": [
+    "effect",
+    "job-queue",
+    "postgres",
+    "typescript",
+    "relay"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/priemskiyyy/relay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/relay.git",
+    "directory": "packages/effect"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/relay/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit --exactOptionalPropertyTypes false"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/relay": "workspace:^",
+    "effect": ">=4.2.0 <5"
+  },
+  "devDependencies": {
+    "@priemskiyyy/relay": "workspace:*",
+    "@priemskiyyy/relay-postgres": "workspace:*",
+    "@types/pg": "8.23.1",
+    "effect": "4.2.2",
+    "pg": "8.23.1",
+    "postgres": "4.3.0"
+  }
+}
