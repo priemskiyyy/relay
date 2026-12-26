@@ -1,0 +1,19 @@
+src/contracts/drivers.contracts.ts
+  a pool of pg has a function of its own
+    TS2769 No overload matches this call.
+      Property 'unsafe' is missing in type 'Pool' but required in type 'SqlAsk'.
+  one client is one connection, and a transaction of the worker would be in it with everybody else
+    TS2322 Type 'Client' is not assignable to type 'PgPool<PgClient>'.
+      Property 'release' is missing in type 'Client' but required in type 'PgClient'.
+  a PGlite has no pool
+    TS2322 Type 'PGlite' is not assignable to type 'PgPool<PgClient>'.
+      Property 'connect' is missing in type 'PGlite' but required in type '{ connect: { (): Promise<PgClient>; (done: (error: Error | undefined, client: PgClient | undefined, release: (release?: unknown) => void) => void): void; }; }'.
+  a Kysely has a function of its own
+    TS2322 Type 'Kysely<Rows>' is not assignable to type 'DrizzleDatabase<DrizzleAsk>'.
+      Property 'execute' is missing in type 'Kysely<Rows>' but required in type 'DrizzleAsk'.
+  a client of postgres.js is no Drizzle
+    TS2322 Type 'Sql' is not assignable to type 'DrizzleDatabase<DrizzleAsk>'.
+      Property 'execute' is missing in type 'Sql<{}>' but required in type 'DrizzleAsk'.
+  either a client or a driver
+    TS2769 No overload matches this call.
+      Property 'sql' is missing in type '{}' but required in type '{ sql: SqlClient<SqlAsk>; }'.

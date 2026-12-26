@@ -1,0 +1,162 @@
+src/contracts/dock.contracts.ts
+  `missed` is forgotten
+    TS2741 Property 'missed' is missing in type '{ "invoice.paid": () => Promise<void>; follow: { customer: { look: ({ id ... nsaction, unknown>; everyone: (given: object) => List<string> | AsyncIterable<string> | Promise<List<string>>; }; }; }'.
+  `everyone` is forgotten
+    TS2741 Property 'everyone' is missing in type '{ look: ({ id }: { id: string; }) => Promise<void>; }' but required in ... oryTransaction, unknown>; everyone: (given: object) => List<string> | AsyncIterable<string> | Promise<List<string>>; }'.
+  nobody does the event
+    TS2741 Property '"order.paid"' is missing in type '{}' but required in type '{ "order.paid": Handler<{ number: number; }, MemoryTransaction, { event: EventInfo<"order.paid">; }>; }'.
+  a sender without a handler
+    TS2741 Property 'acme' is missing in type '{ stripe: { "invoice.paid": () => Promise<void>; missed: null; follow: { c ... }; }; acme: { "order.paid": Handler<{ number: number; }, MemoryTransaction, { event: EventInfo<"order.paid">; }>; }; }'.
+  nobody asks this sender for lost events, because it has no list of them
+    TS2353 Object literal may only specify known properties, and 'missed' does not exist in type '{ "order.paid": Handler<{ number: number; }, MemoryTransaction, { event: EventInfo<"order.paid">; }>; }'.
+  a number is no id
+    TS2322 Type 'number[]' is not assignable to type 'List<string> | AsyncIterable<string> | Promise<List<string>>'.
+      Type 'number' is not assignable to type 'string'.
+  the first page is no list
+    TS2322 Type '() => Promise<{ data: never[]; has_more: boolean; }>' is not assignable to type '(given: { since: Date; types: "invoice.paid"[]; }) => List<unknown> | AsyncIterable<unknown> | Promise<List<unknown>>'.
+      Property '[Symbol.iterator]' is missing in type '{ data: never[]; has_more: boolean; }' but required in type 'Iterable<unknown>'.
+  the total is a number
+    TS2322 Type '({ total }: { total: string; }) => Promise<void>' is not assignable to type 'Handler<{ id: string; total: number; }, MemoryTransaction, { event: EventInfo<"invoice.paid">; }>'.
+      Type 'number' is not assignable to type 'string'.
+  nobody listens to it
+    TS2345 Argument of type '"payout.paid"' is not assignable to parameter of type '"invoice.paid" | `customer.subscription.${string}`'.
+  the total is a number
+    TS2322 Type 'string' is not assignable to type 'number'.
+  the customer is missing
+    TS2345 Argument of type '{}' is not assignable to parameter of type '{ customer: string; }'.
+      Property 'customer' is missing in type '{}' but required in type '{ customer: string; }'.
+  no such sender
+    TS2339 Property 'paddle' does not exist on type '{ stripe: Send<EventSends<{ "invoice.paid": ZodObject<{ id: ZodStrin ...  "order.paid": ZodObject<{ number: ZodPipe<ZodString, ZodTransform<number, string>>; }, $strip>; }, null, unknown>>; }'.
+  a date, and not a text
+    TS2322 Type 'string' is not assignable to type 'Date'.
+  no such sender
+    TS2339 Property 'paddle' does not exist on type '{ stripe: (request: Request) => Promise<Response>; acme: (request: Request) => Promise<Response>; } & { again: (options?: { since?: Date; } | undefined) => Promise<Ordered[]>; } & Kept'.
+  the request itself, and not its body
+    TS2345 Argument of type 'string' is not assignable to parameter of type 'Request'.
+  nobody has this name
+    TS1360 Type '"stripe" | "acme"' does not satisfy the expected type '"stripe"'.
+      Type '"acme"' is not assignable to type '"stripe"'.
+  a refused one has no event, because nobody may believe it
+    TS2339 Property 'event' does not exist on type '{ answer: "refused"; sender: "stripe" | "acme"; reason: Refusal; }'.
+src/contracts/envelope.contracts.ts
+  nobody asked for what stands around it
+    TS2339 Property 'account' does not exist on type 'undefined'.
+  the schema does not say this
+    TS2339 Property 'team' does not exist on type '{ account: number; }'.
+  it may be missing
+    TS18048 'envelope' is possibly 'undefined'.
+  nobody asked for what stands around it
+    TS2339 Property 'envelope' does not exist on type 'EventInfo<"refund">'.
+  the schema makes a number of it
+    TS2322 Type '(_: { id: string; }, { event: { envelope } }: { event: { envelope: { account: string; }; }; }) => Promis ... ndler<{ id: string; }, MemoryTransaction, { event: EventInfo<"invoice.paid"> & { envelope: { account: number; }; }; }>'.
+      Type 'number' is not assignable to type 'string'.
+  nobody asks this sender for what stands around its events
+    TS2322 Type '({ id }: { id: string; }, { event: { type: name, envelope }, }: { event: EventInfo<"invoice.paid"> & { e ... Promise<void>' is not assignable to type 'Handler<{ id: string; }, MemoryTransaction, { event: EventInfo<"refund">; }>'.
+      Type '"refund"' is not assignable to type '"invoice.paid"'.
+  your schema cannot live without it
+    TS2554 Expected 3 arguments, but got 2.
+  your schema cannot live without it
+    TS2322 Type '{ id: string; }' is not assignable to type '{ id?: string; at?: Date; } & Omit<{ envelope: { account: string; }; }, "at" | "id" | "type">'.
+      Property 'envelope' is missing in type '{ id: string; }' but required in type 'Omit<{ envelope: { account: string; }; }, "at" | "id" | "type">'.
+  whom it is about stands around it
+    TS2554 Expected 3 arguments, but got 2.
+  they send a text
+    TS2322 Type 'number' is not assignable to type 'string'.
+  the star wants to know whom it is about
+    TS2554 Expected 3 arguments, but got 2.
+  and it reads the id
+    TS2345 Argument of type '{ total: number; }' is not assignable to parameter of type '{ total: number; } & { id: string; }'.
+      Property 'id' is missing in type '{ total: number; }' but required in type '{ id: string; }'.
+  the handler reads the total
+    TS2345 Argument of type '{ id: string; }' is not assignable to parameter of type '{ total: number; } & { id: string; }'.
+      Property 'total' is missing in type '{ id: string; }' but required in type '{ total: number; }'.
+  the handler reads the mode
+    TS2345 Argument of type '{ event: { envelope: { account: string; }; }; }' is not assignable to parameter of type 'Opt ... t: Omit<{ envelope: { livemode: boolean; }; } & { envelope: NoInfer<{ account: string; }>; }, "at" | "id" | "type">; }'.
+      Property 'livemode' is missing in type '{ account: string; }' but required in type '{ livemode: boolean; }'.
+  and the look reads the account
+    TS2322 Type '{ livemode: true; }' is not assignable to type '{ livemode: boolean; } & NoInfer<{ account: string; }>'.
+      Property 'account' is missing in type '{ livemode: true; }' but required in type '{ account: string; }'.
+  who follows it by its name reads the id
+    TS2345 Argument of type '{ customer: string; }' is not assignable to parameter of type '{ customer: string; } & { id: string; }'.
+      Property 'id' is missing in type '{ customer: string; }' but required in type '{ id: string; }'.
+  the star before a point reads the customer
+    TS2345 Argument of type '{ id: string; }' is not assignable to parameter of type '{ customer: string; } & { id: string; }'.
+      Property 'customer' is missing in type '{ id: string; }' but required in type '{ customer: string; }'.
+  and the one that takes everything reads the account
+    TS2554 Expected 3 arguments, but got 2.
+  nobody would read it
+    TS2353 Object literal may only specify known properties, and 'envelope' does not exist in type '{ id?: string; at?: Date; } & Omit<unknown, "at" | "id" | "type">'.
+  and nobody would read this one
+    TS2353 Object literal may only specify known properties, and 'envelope' does not exist in type '{ id?: string; at?: Date; } & Omit<unknown, "at" | "id" | "type">'.
+  a schema reads it, and not a list of names
+    TS2741 Property '"~standard"' is missing in type 'string[]' but required in type 'StandardSchema'.
+src/contracts/names.contracts.ts
+  the kind alone is not what happened to it
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  a push has no actions
+    TS2322 Type 'Follow<{ id: string; }, "push.*", never>' is not assignable to type 'Follow<{ id: string; }, "push.*", n ... ecret_scanning_alert_location.*" | "security_advisory.*" | "sponsorship.*" | "workflow_job.*" | "workflow_run.*")[]; }'.
+      Type '"push.*"' is not assignable to type 'GithubEvent | "*" | "meta.*" | "issues.*" | "release.*" | "watch.*" ... ert_location.*" | "security_advisory.*" | "sponsorship.*" | "workflow_job.*" | "workflow_run.*"'. Did you mean '"push"'?
+  a thing begins with a capital letter at Linear
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  that is a name of the old Paddle
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  a command is no event
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  a message of a channel has a name of its own
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  without the address nobody knows what they have signed
+    TS2345 Argument of type '{ secrets: string[]; events: {}; }' is not assignable to parameter of type 'SenderSetup<{}, Follows, `com.twilio.${string}`, never, null> & TwilioOptions'.
+      Property 'address' is missing in type '{ secrets: string[]; events: {}; }' but required in type 'TwilioOptions'.
+  all of theirs begin with com.twilio
+    TS2375 Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodString; }, $strip>  ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  without the word nobody can answer their question
+    TS2345 Argument of type '{ secrets: string[]; events: { "message.text": z.ZodObject<{ id: z.ZodString; }, z.core.$str ... p<{ "message.text": ZodObject<{ id: ZodString; }, $strip>; }, Follows, string, never, null> & { verifyToken: string; }'.
+      Property 'verifyToken' is missing in type '{ secrets: string[]; events: { "message.text": z.ZodObject<{ id: z.ZodString; }, z.core.$strip>; }; }' but required in type '{ verifyToken: string; }'.
+  the id of the address is a text
+    TS2322 Type 'number' is not assignable to type 'string'.
+src/contracts/senders.contracts.ts
+  a name that they do not have would never come
+    TS2375 Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodS ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  a new name does not make the others right
+    TS2375 Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodS ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  a pattern that fits nothing
+    TS2322 Type 'Follow<{ id: string; }, "custmer.*", never>' is not assignable to type 'Follow<{ id: string; }, "custmer ... utbound_payment.*" | "treasury.outbound_transfer.*" | "treasury.received_credit.*" | "treasury.received_debit.*")[]; }'.
+      Type '"custmer.*"' is not assignable to type 'StripeEvent | `v1.${string}` | `v2.${string}` | "*" | "source.*" ... reasury.outbound_transfer.*" | "treasury.received_credit.*" | "treasury.received_debit.*"'. Did you mean '"customer.*"'?
+  the names of a sender of your own are checked, too
+    TS2375 Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodS ... `names`."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type '"They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+  the handlers have a place of this name
+    TS2375 Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type 'ZodObject<{ id: ZodS ... already."' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'ZodObject<{ id: ZodString; total: ZodNumber; }, $strip>' is not assignable to type '"The handlers have a place of this name already."'.
+  a number is no id
+    TS2322 Type 'number' is not assignable to type 'Ids'.
+  `id` takes only what the schema reads
+    TS2339 Property 'customer' does not exist on type '{ id: string; total: number; }'.
+  no secrets
+    TS2345 Argument of type '{ events: {}; }' is not assignable to parameter of type 'SenderSetup<{}, Follows, StripeEvent | `v1.${string}` | `v2.${string}`, never, null> & object'.
+      Property 'secrets' is missing in type '{ events: {}; }' but required in type 'SenderSetup<{}, Follows, StripeEvent | `v1.${string}` | `v2.${string}`, never, null>'.
+  the environment may not have it
+    TS2322 Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+  `write` is missing, so nobody could test it
+    TS2345 Argument of type '{ proof: Proof; read: () => never[]; }' is not assignable to parameter of type 'SenderSpec<false> | ((more: object) => SenderSpec<false>)'.
+      Property 'write' is missing in type '{ proof: Proof; read: () => never[]; }' but required in type 'SenderSpec<false>'.
+  it needs more than a secret
+    TS2345 Argument of type '{ secrets: string[]; }' is not assignable to parameter of type 'SenderSetup<Events, Follows, string, never, null> & { word: string; }'.
+      Property 'word' is missing in type '{ secrets: string[]; }' but required in type '{ word: string; }'.
+  a type of its own is no schema
+    TS2322 Type '{ total: string; }' is not assignable to type 'StandardSchema & "They send no event of this name. Is it newer than this package? Then add it to `names`."'.
+      Property '"~standard"' is missing in type '{ total: string; }' but required in type 'StandardSchema'.
+  a call has this name
+    TS2322 Type 'Sender<{}, {}, true, null>' is not assignable to type 'Sender<{}, {}, true, null> & "Relay and Dock have a call of this name already. Give the sender another one."'.
+      Type 'Sender<{}, {}, true, null>' is not assignable to type '"Relay and Dock have a call of this name already. Give the sender another one."'.
+  no such unit
+    TS2322 Type '"1 day"' is not assignable to type '`${number}ms` | `${number}s` | `${number}m` | `${number}h` | `${number}d` | undefined'.

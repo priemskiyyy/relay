@@ -1,0 +1,63 @@
+src/contracts/effect.contracts.ts
+  nobody opened a transaction, and the order does not say that it wants none
+    TS2379 Argument of type 'Effect<Ordered, never, Transaction>' is not assignable to parameter of type 'Effect<Ordered, never, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Transaction' is not assignable to type 'never'.
+  many need the transaction as well
+    TS2379 Argument of type 'Effect<Ordered[], never, Transaction>' is not assignable to parameter of type 'Effect<Ordered[], never, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Transaction' is not assignable to type 'never'.
+  nothing was found, and that is not the same as all of them
+    TS2345 Argument of type '[string | undefined]' is not assignable to parameter of type '[] | [id: string]'.
+      Type 'undefined' is not assignable to type 'string'.
+  nothing was found, and all of them would be dismissed
+    TS2345 Argument of type '[string | undefined]' is not assignable to parameter of type '[] | [id: string]'.
+      Type 'undefined' is not assignable to type 'string'.
+  cancel needs the transaction as well
+    TS2379 Argument of type 'Effect<Canceled, never, Transaction>' is not assignable to parameter of type 'Effect<Canceled, never, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Transaction' is not assignable to type 'never'.
+  the transaction is found in the context, and not given
+    TS2322 Type '{ undo: never[]; }' is not assignable to type '"none"'.
+  an input of another job
+    TS2353 Object literal may only specify known properties, and 'photo' does not exist in type '{ order: string; }'.
+  a job without a key cannot be canceled
+    TS2339 Property 'cancel' does not exist on type 'EffectCall<{ photo: unknown; }, false, Transaction>'.
+  it says that it wants no transaction, and then does not
+    TS2322 Type '{ in: "1h"; }' is not assignable to type 'EffectOrderOptions<"none">'.
+      Property 'tx' is missing in type '{ in: "1h"; }' but required in type '{ tx: "none"; }'.
+  without a photo at hand this needs the transaction
+    TS2345 Argument of type '{ tx?: "none"; }' is not assignable to parameter of type 'EffectOrderOptions<"none"> | undefined'.
+      Property 'tx' is optional in type '{ tx?: "none"; }' but required in type '{ tx: "none"; }'.
+  so does cancel
+    TS2345 Argument of type '{ tx?: "none"; }' is not assignable to parameter of type '{ tx: "none"; }'.
+      Property 'tx' is optional in type '{ tx?: "none"; }' but required in type '{ tx: "none"; }'.
+  either at or in
+    TS2322 Type 'Date' is not assignable to type 'undefined'.
+  nobody provides the mail
+    TS2379 Argument of type 'Effect<Worker<"billing" | "resize">, never, Mail>' is not assignable to parameter of type 'E ... r, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Mail' is not assignable to type 'never'.
+  the worker needs a scope, or nobody stops it
+    TS2379 Argument of type 'Effect<Worker<"billing" | "resize">, never, Scope>' is not assignable to parameter of type ' ... r, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Scope' is not assignable to type 'never'.
+  nobody does the resizing
+    TS2345 Argument of type '{ billing: { sendInvoice: ({ order }: { order: string; }) => Effect.Effect<void, never, Mail ... photo: number; }, Transaction, unknown>; } & { billing: { sendInvoice: unknown; remind: unknown; }; resize: unknown; }'.
+      Property 'resize' is missing in type '{ billing: { sendInvoice: ({ order }: { order: string; }) => Effect.Effe ... ectHandler<{ at: Date; }, Transaction, unknown>; }; resize: EffectHandler<{ photo: number; }, Transaction, unknown>; }'.
+  there is no such job
+    TS2322 Type '() => Effect.Effect<void, never, never>' is not assignable to type 'never'.
+  there is no such job in this group
+    TS2322 Type '() => Effect.Effect<void, never, never>' is not assignable to type 'never'.
+  a handler answers with an effect
+    TS2322 Type '() => Promise<void>' is not assignable to type 'EffectHandler<{ photo: number; }, Transaction, unknown>'.
+      Type 'Promise<void>' is missing the following properties from type 'Effect<unknown, unknown, unknown>': [TypeId], [Symbol.iterator], pipe, toJSON, [NodeInspectSymbol]
+  the input has no such field
+    TS2339 Property 'album' does not exist on type '{ photo: number; }'.
+  no such group
+    TS2322 Type '"bills"[]' is not assignable to type 'List<"billing" | "resize">'.
+      Type '"bills"' is not assignable to type '"billing" | "resize"'.
+  a transaction of another database
+    TS2375 Type 'typeof Other' is not assignable to type 'Service<Other, MemoryTransaction>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Property 'rows' is missing in type 'MemoryTransaction' but required in type '{ rows: string[]; }'.
+  outside of finish there is no transaction
+    TS2379 Argument of type 'Effect<Worker<"billing" | "resize">, never, Transaction>' is not assignable to parameter of  ... r, never>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'Transaction' is not assignable to type 'never'.
+  the type says that this work needs nothing, and it needs the mail
+    TS2322 Type '{ sendInvoice: ({ order }: { order: string; }) => Effect.Effect<void, never, Mail>; remind: ({ at }: { a ... ce: EffectHandler<{ order: string; }, Transaction, never>; remind: EffectHandler<{ at: Date; }, Transaction, never>; }'.
+      Type 'Mail' is missing the following properties from type 'Scope': strategy, parent, state, [TypeId]

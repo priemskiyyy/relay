@@ -1,0 +1,118 @@
+src/contracts/jobs.contracts.ts
+  the texts beside it do not make a text of the date
+    TS2322 Type 'ZodObject<{ day: ZodDate; }, $catchall<ZodString>>' is not assignable to type 'StandardSchema<{ [x: stri ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+      Property '[hint]' is missing in type 'ZodObject<{ day: ZodDate; }, $catchall<ZodString>>' but required in type ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+  until when?
+    TS2741 Property 'until' is missing in type '{ by: ({ shop }: { shop: string; }) => string; }' but required in type 'Unique<{ shop: string; }, never>'.
+  there is no such field
+    TS2339 Property 'shp' does not exist on type '{ shop: string; }'.
+  there is no such field for a lane either
+    TS2339 Property 'shp' does not exist on type '{ shop: string; }'.
+  a key is a text
+    TS2322 Type 'number' is not assignable to type 'string'.
+  not a duration
+    TS2322 Type '"10 minutes"' is not assignable to type '`${number}ms` | `${number}s` | `${number}m` | `${number}h` | `${number}d`'.
+  it comes back from the store as a text
+    TS2322 Type 'ZodObject<{ day: ZodDate; }, $strip>' is not assignable to type 'StandardSchema<{ day: Date; }, { day: D ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+      Property '[hint]' is missing in type 'ZodObject<{ day: ZodDate; }, $strip>' but required in type 'Hint<"An inp ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+  also when it is unique
+    TS2322 Type 'ZodDate' is not assignable to type 'StandardSchema<Date, Date> & Hint<"An input is stored as JSON, and this one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+      Property '[hint]' is missing in type '_ZodDate<$ZodDateInternals<Date>>' but required in type 'Hint<"An input  ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+  a function is gone after the store
+    TS2322 Type 'ZodObject<{ run: ZodCustom<() => void, () => void>; }, $strip>' is not assignable to type 'StandardSchem ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+      Property '[hint]' is missing in type 'ZodObject<{ run: ZodCustom<() => void, () => void>; }, $strip>' but requ ... one comes back as something else. For a date, write z.coerce.date(), and with Zod 3 z.string().pipe(z.coerce.date())">'.
+  a day needs a time and a zone
+    TS2554 Expected 2 arguments, but got 1.
+  a time needs a zone
+    TS2345 Argument of type '{ at: "09:00"; }' is not assignable to parameter of type 'Clock & ScheduleOptions'.
+      Property 'zone' is missing in type '{ at: "09:00"; }' but required in type 'Clock'.
+  not a day
+    TS2345 Argument of type '"mondays"' is not assignable to parameter of type '`${number}ms` | `${number}s` | `${number}m` | `${number}h` | `${number}d` | "day" | Weekday'.
+  a period has no time of day
+    TS2353 Object literal may only specify known properties, and 'at' does not exist in type 'ScheduleOptions'.
+src/contracts/orders.contracts.ts
+  with the transaction of the rows, or "none"
+    TS2554 Expected 2 arguments, but got 1.
+  also when there are other options
+    TS2345 Argument of type '{ in: "1h"; }' is not assignable to parameter of type 'OrderOptions<MemoryTransaction>'.
+      Property 'tx' is missing in type '{ in: "1h"; }' but required in type '{ tx: MemoryTransaction | "none"; }'.
+  it was a typo, not a transaction
+    TS2820 Type '"non"' is not assignable to type 'MemoryTransaction | "none"'. Did you mean '"none"'?
+  an id is a text
+    TS2322 Type 'number' is not assignable to type 'string'.
+  either at a time or after one
+    TS2345 Argument of type '{ tx: "none"; at: Date; in: "1h"; }' is not assignable to parameter of type 'OrderOptions<MemoryTransaction>'.
+      Type '"1h"' is not assignable to type 'undefined'.
+  not a duration
+    TS2322 Type '"an hour"' is not assignable to type '`${number}ms` | `${number}s` | `${number}m` | `${number}h` | `${number}d`'.
+  it is not unique, so there is nothing to find it by
+    TS2339 Property 'cancel' does not exist on type 'Call<{ album: string; photo?: number | undefined; }, false, MemoryTransaction>'.
+  a text is no list of its letters
+    TS2345 Argument of type 'string' is not assignable to parameter of type 'List<string>'.
+      Type 'string' is not assignable to type 'object'.
+  nothing was found, and that is not the same as all of them
+    TS2345 Argument of type '[string | undefined]' is not assignable to parameter of type '[] | [id: string]'.
+      Type 'undefined' is not assignable to type 'string'.
+  nothing was found, and all of them would be dismissed
+    TS2345 Argument of type '[string | undefined]' is not assignable to parameter of type '[] | [id: string]'.
+      Type 'undefined' is not assignable to type 'string'.
+  what was stored may not fit the schema any more
+    TS18046 'failed.input' is of type 'unknown'.
+  nobody orders a schedule
+    TS2349 This expression is not callable.
+      Type 'Kept & { now: () => Promise<Ordered>; }' has no call signatures.
+  there is no such job
+    TS2551 Property 'sendInvoce' does not exist on type '{ sendInvoice: Call<{ order: { id: string; }; }, true, MemoryTransaction>; remindUnpaid: Kept & { now: () => Promise<Ordered>; }; }'. Did you mean 'sendInvoice'?
+src/contracts/part.contracts.ts
+  nobody says which plants there are
+    TS2741 Property 'plants' is missing in type '{ water: () => Promise<void>; }' but required in type '{ water: Handler< ... MemoryTransaction, object>; plants: (given: object) => List<string> | AsyncIterable<string> | Promise<List<string>>; }'.
+  a text is no list of texts
+    TS2322 Type 'string' is not assignable to type 'List<string> | AsyncIterable<string> | Promise<List<string>>'.
+  this is one page, and not a list
+    TS2322 Type 'Promise<{ data: string[]; hasMore: boolean; }>' is not assignable to type 'List<string> | AsyncIterable<string> | Promise<List<string>>'.
+      Property '[Symbol.iterator]' is missing in type '{ data: string[]; hasMore: boolean; }' but required in type 'Iterable<string>'.
+  plants have names, and no numbers
+    TS2322 Type 'number[]' is not assignable to type 'List<string> | AsyncIterable<string> | Promise<List<string>>'.
+      Type 'number' is not assignable to type 'string'.
+  it says that it has a call, and brings none
+    TS2741 Property 'again' is missing in type '{}' but required in type '{ again: () => Promise<number>; }'.
+src/contracts/simulate.contracts.ts
+  the mailbox does not know this event
+    TS2345 Argument of type '"letter.went"' is not assignable to parameter of type '"letter.came" | "parcel.came"'.
+  a letter has a text
+    TS2561 Object literal may only specify known properties, but 'txt' does not exist in type '{ text: string; }'. Did you mean to write 'text'?
+  the mailbox does not want to know this
+    TS2353 Object literal may only specify known properties, and 'to' does not exist in type '{ id?: string; at?: Date; } & Omit<{ type: "letter.came"; from?: string; }, "at" | "type" | "id">'.
+  a parcel has to say who sends it
+    TS2554 Expected 3 arguments, but got 2.
+  an id does not say who sends it
+    TS2322 Type '{ id: string; }' is not assignable to type '{ id?: string; at?: Date; } & Omit<{ from: string; }, "at" | "type" | "id">'.
+      Property 'from' is missing in type '{ id: string; }' but required in type 'Omit<{ from: string; }, "at" | "type" | "id">'.
+  nobody sends anything to a job
+    TS2339 Property 'greet' does not exist on type 'Receive<{ readonly greet: Job<{ name: string; }, { name: string; }, false>; readonly mailbox: Part<Shape, object, Sends>; }>'.
+  a time needs a unit
+    TS2345 Argument of type '"1"' is not assignable to parameter of type '`${number}ms` | `${number}s` | `${number}m` | `${number}h` | `${number}d`'.
+  an attack says what has to hold in the end
+    TS2345 Argument of type '{ act: () => Promise<void>; }' is not assignable to parameter of type 'Attack<{ readonly gre ... ailbox: Part<Shape, object, Sends>; }, MemoryTransaction, { mail: { send: (_: { to: string; }) => Promise<void>; }; }>'.
+      Property 'check' is missing in type '{ act: () => Promise<void>; }' but required in type 'Attack<{ readonly gr ... ailbox: Part<Shape, object, Sends>; }, MemoryTransaction, { mail: { send: (_: { to: string; }) => Promise<void>; }; }>'.
+  nobody greets
+    TS2741 Property 'greet' is missing in type '{ mailbox: { post: { "letter.came": () => Promise<void>; }; }; }' but req ... { post: { "letter.came": Handler<{ text: string; }, MemoryTransaction, { event: { id: string; at: Date; }; }>; }; }; }'.
+  there is no such job to order
+    TS2551 Property 'great' does not exist on type '{ readonly greet: Call<{ name: string; }, false, MemoryTransaction>; readonly mailbox: object & Kept; }'. Did you mean 'greet'?
+  the transaction is the one of your database, or one in memory
+    TS2322 Type '"none"' is not assignable to type '"real" | "memory"'.
+  there is no database in this world
+    TS2339 Property 'db' does not exist on type '{ mail: { send: (_: { to: string; }) => Promise<void>; }; }'.
+src/contracts/work.contracts.ts
+  there is no such group
+    TS2322 Type '"photo"[]' is not assignable to type 'List<"photos" | "billing">'.
+      Type '"photo"' is not assignable to type '"photos" | "billing"'. Did you mean '"photos"'?
+  nobody reminds
+    TS2741 Property 'remindUnpaid' is missing in type '{ sendInvoice: () => Promise<void>; }' but required in type '{ sendInvoice: Handler<{ order: { id: string; }; }, MemoryTransaction>; remindUnpaid: Handler<{ at: Date; }, MemoryTransaction>; }'.
+  nobody ordered this
+    TS2353 Object literal may only specify known properties, and 'sendMail' does not exist in type '{ sendInvoice: Handler<{ order: { id: string; }; }, MemoryTransaction>; remindUnpaid: Handler<{ at: Date; }, MemoryTransaction>; }'.
+  somebody has to wait for the end of the work
+    TS2322 Type '() => void' is not assignable to type 'Handler<{ order: { id: string; }; }, MemoryTransaction>'.
+      Type 'void' is not assignable to type 'Promise<void>'.
+  it has an order, and no customer
+    TS2339 Property 'customer' does not exist on type '{ order: { id: string; }; }'.
