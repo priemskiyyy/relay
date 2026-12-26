@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
+import { job, Relay } from "@priemskiyyy/relay";
+import { testRelayStore } from "@priemskiyyy/relay/testing";
+import { attackOwnTransaction } from "src/testing/attackOwnTransaction.fixture";
+import { attackRows } from "src/testing/attackRows.fixture";
+import { createHarness } from "src/testing/createHarness.fixture";
+import type { TestClient } from "src/testing/TestClient.fixture";
+import { z } from "zod";
+
+/** Closes the connection of every transaction that waits for its next question. */
+const BREAK =
+  "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and state = 'idle in transaction'";
+
+/** What Vitest and Bun have in common. */
+type Runner = {
+  test: (name: string, run: () => Promise<void>) => unknown;
+  beforeAll: (run: () => Promise<void>) => unknown;
+  afterAll: (run: () => Promise<void>) => unknown;
+};
+
+/** Runs everything that a store has to keep over this client. */
+export const testDriver = <Transaction>({
+  runner: { test, beforeAll, afterAll },
+  connect,
+  hasOneConnection = false,
+}: {
+  runner: Runner;
+  connect: () => Promise<TestClient<Transaction>>;
+  hasOneConnection?: boolean;
+}) => {
+  const opened: TestClient<Transaction>[] = [];
+
+  const getClient = () => {
+    const [client] = opened;
+
+    if (client === undefined) {
+      throw new Error("The client is not open");
+    }
+
+    return client;
+  };
+
+  beforeAll(async () => {
+    opened.push(await connect());
+  });
+
+  afterAll(async () => {
+    await Promise.all(opened.map(async (client) => client.close()));
+  });
+
+  testRelayStore({
+    test,
+    hasOneConnection,
+    create: () => createHarness(getClient()),
+  });
+
+  test("SQL in `finish`, attacked in a simulation", async () => {
+    assert.ok((await attackRows(getClient())) > 50);
+  });
+
+  test("a transaction beside `finish`, attacked in a simulation", async () => {
+    assert.ok((await attackOwnTransaction(getClient())) > 5);
+  });
+
+  test("a job runs again when its work sends a rollback of its own", async () => {
+    const { send } = getClient();
+    const { store, write, written } = await createHarness(getClient());
+
+    const relay = new Relay({
+      store,
+      jobs: { pay: job({ input: z.object({}), retry: { times: 0 } }) },
+    });
+
+    await relay.jobs.pay({}, { tx: "none" });
+
+    const worker = relay.worker({
+      pay: (_, { finish }) =>
+        finish(async (tx) => {
+          await write(tx, "invoice");
+          await send(tx, "rollback");
+        }),
+    });
+
+    await worker.drain();
+    assert.deepEqual(await written(), []);
+
+    const reasons = await relay.jobs.pay.failed();
+
+    assert.equal(reasons.length, 1);
+    assert.match(reasons[0]?.reason ?? "", /Nothing was saved/);
+  });
+
+  if (hasOneConnection) {
+    return;
+  }
+
+  test("a connection that breaks in the middle of a transaction saves neither half of it", async () => {
+    const { ask } = getClient();
+    const { store, write, written } = await createHarness(getClient());
+
+    const saved = store.transaction(async (tx) => {
+      await write(tx, "before");
+      await ask(BREAK);
+      // The client hears of it, and somebody else goes on with the pool.
+      await wait(50);
+      await ask("select 1");
+      await write(tx, "after");
+    });
+
+    await assert.rejects(saved);
+    assert.deepEqual(await written(), []);
+  });
+};
