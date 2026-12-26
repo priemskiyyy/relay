@@ -1,0 +1,105 @@
+{
+  "name": "@priemskiyyy/relay-postgres",
+  "version": "0.0.0",
+  "description": "The PostgreSQL store of Relay, for postgres.js, Bun, pg, Kysely, Drizzle, Prisma and PGlite.",
+  "keywords": [
+    "postgres",
+    "job-queue",
+    "outbox",
+    "drizzle",
+    "kysely",
+    "prisma",
+    "pglite",
+    "typescript",
+    "relay"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/priemskiyyy/relay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/relay.git",
+    "directory": "packages/postgres"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/relay/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./drizzle": {
+      "types": "./dist/drizzle.d.ts",
+      "import": "./dist/drizzle.js",
+      "default": "./dist/drizzle.js"
+    },
+    "./kysely": {
+      "types": "./dist/kysely.d.ts",
+      "import": "./dist/kysely.js",
+      "default": "./dist/kysely.js"
+    },
+    "./pg": {
+      "types": "./dist/pg.d.ts",
+      "import": "./dist/pg.js",
+      "default": "./dist/pg.js"
+    },
+    "./pglite": {
+      "types": "./dist/pglite.d.ts",
+      "import": "./dist/pglite.js",
+      "default": "./dist/pglite.js"
+    },
+    "./prisma": {
+      "types": "./dist/prisma.d.ts",
+      "import": "./dist/prisma.js",
+      "default": "./dist/prisma.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit && tsc --noEmit -p bun && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit --exactOptionalPropertyTypes false",
+    "test:bun": "bun test --timeout 30000 bun/"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/relay": "workspace:^",
+    "@prisma/client": ">=6.19.3 <8",
+    "drizzle-orm": ">=0.44.0 <1",
+    "kysely": ">=0.28.11 <1"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "kysely": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@priemskiyyy/relay": "workspace:*",
+    "@electric-sql/pglite": "0.6.4",
+    "@types/bun": "1.5.0",
+    "@types/pg": "8.23.1",
+    "drizzle-orm": "0.45.4",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
+    "postgres": "4.3.0"
+  }
+}
