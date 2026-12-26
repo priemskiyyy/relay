@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { BUGS } from "./bugs.mjs";
 import { workspace } from "./packages.mjs";
 
@@ -153,7 +154,7 @@ const findTests = ({ file, tests }) => {
 
 /** The tests of this file, and the first one that failed. */
 const runTests = (bug, words = []) => {
-  const { status, stdout, stderr, error } = spawnSync(
+  const { status, error, ...printed } = spawnSync(
     "node_modules/.bin/vitest",
     ["run", "--reporter=default", ...words, ...findTests(bug)],
     {
@@ -164,6 +165,10 @@ const runTests = (bug, words = []) => {
       env: { ...process.env, PBT_FAILURE_DIR: path.join(copy, "failures") },
     },
   );
+
+  // On GitHub, Vitest prints in colours, and no line begins with what it seems to begin with.
+  const stdout = stripVTControlCharacters(printed.stdout ?? "");
+  const stderr = stripVTControlCharacters(printed.stderr ?? "");
 
   const [, failed] = /(?:FAIL|×)\s+(.*)/.exec(stdout) ?? [];
 
