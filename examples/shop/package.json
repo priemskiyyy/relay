@@ -1,0 +1,17 @@
+{
+  "name": "example-shop",
+  "private": true,
+  "type": "module",
+  "description": "A small shop: its jobs, its work, its server and its tests.",
+  "scripts": {
+    "lint:typescript": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@priemskiyyy/dock": "workspace:*",
+    "@priemskiyyy/relay": "workspace:*",
+    "@priemskiyyy/relay-postgres": "workspace:*",
+    "hono": "5.0.5",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  }
+}
