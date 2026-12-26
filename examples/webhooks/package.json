@@ -1,0 +1,23 @@
+{
+  "name": "example-webhooks",
+  "private": true,
+  "type": "module",
+  "description": "An app that takes webhooks: what it wants to hear, its work, its server and its tests.",
+  "scripts": {
+    "lint:typescript": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@priemskiyyy/dock": "workspace:*",
+    "@priemskiyyy/relay": "workspace:*",
+    "@priemskiyyy/relay-cli": "workspace:*",
+    "@priemskiyyy/relay-effect": "workspace:*",
+    "@priemskiyyy/relay-postgres": "workspace:*",
+    "effect": "4.2.2",
+    "hono": "5.0.5",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.2.0"
+  }
+}
