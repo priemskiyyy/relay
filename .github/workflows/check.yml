@@ -1,0 +1,202 @@
+name: check
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24", "26"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The same command as on every machine, so that a green check here and there mean the same.
+      - name: All checks
+        run: pnpm check
+
+  # The oldest and the newest PostgreSQL that Relay supports. The job above runs on the one in between that the runner has.
+  postgres:
+    name: PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["15", "19"]
+    env:
+      RELAY_POSTGRES_BIN: /usr/lib/postgresql/${{ matrix.postgres }}/bin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Set up PostgreSQL
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-${{ matrix.postgres }} pgbouncer
+          "$RELAY_POSTGRES_BIN/postgres" --version
+
+      - name: Build
+        run: pnpm build
+
+      - name: The laws, with every client
+        run: pnpm test:unit
+
+      - name: Histories, and workers that are killed
+        run: pnpm test:proofs
+
+      - name: The laws, behind PgBouncer
+        run: pnpm test:bouncer
+
+      - name: A million waiting jobs
+        run: pnpm test:load
+
+  bun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+
+      - name: Build
+        run: pnpm build
+
+      - name: The laws, with the client of Bun
+        run: pnpm test:bun
+
+  # Its server signs, comes back and changes its secret by itself.
+  svix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Build
+        run: pnpm build
+
+      - name: Webhooks of a real sender
+        run: pnpm test:svix
+
+  # What only the command of Prisma can say: whether the client of the example is its own, and what its next migration does to the table of Relay.
+  prisma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Client and migrations
+        run: pnpm test:prisma
+
+  # The packages take clients that are older than those in the lockfile, and nothing else here would notice when one of them breaks.
+  oldest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: The laws, with the oldest clients
+        run: pnpm test:oldest
+
+  # Whether the tests would see a mistake: each planted one has to fail.
+  bugs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Planted bugs
+        run: pnpm test:bugs
+
+  # Needs Java, and nothing of the workspace.
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Lease, turn and finish
+        run: node scripts/check-model.mjs
