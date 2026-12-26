@@ -1,0 +1,50 @@
+{
+  "name": "relay-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' build",
+    "format": "prettier --write .",
+    "lint:prettier": "prettier --check .",
+    "lint:typescript": "tsc --noEmit && pnpm -r lint:typescript",
+    "lint:eslint": "eslint . --max-warnings 0",
+    "lint:words": "node scripts/verify-words.mjs",
+    "test:lint": "node scripts/verify-lint-rules.mjs",
+    "test:model": "node scripts/check-model.mjs",
+    "test:bugs": "node scripts/plant-bugs.mjs",
+    "test:contracts": "node scripts/verify-contracts.mjs",
+    "test:any": "node scripts/verify-no-any.mjs",
+    "test:unit": "vitest run packages examples",
+    "test:proofs": "vitest run proofs",
+    "test:outage": "node proofs/webhooks.mjs",
+    "test:prisma": "node proofs/prisma.mjs",
+    "test:oldest": "node proofs/oldest.mjs",
+    "test:svix": "node proofs/svix.mjs",
+    "test:stripe": "node proofs/stripe.mjs",
+    "test:load": "node scripts/with-postgres.mjs node proofs/load.mjs",
+    "test:bouncer": "node scripts/with-pgbouncer.mjs vitest run packages/postgres packages/effect packages/cli examples",
+    "test:bun": "node scripts/with-postgres.mjs pnpm --filter @priemskiyyy/relay-postgres --filter @priemskiyyy/relay-cli test:bun",
+    "test:package": "node scripts/verify-packages.mjs",
+    "test:senders": "node scripts/verify-senders.mjs",
+    "test:docs": "node scripts/verify-docs.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "arktype": "3.0.11",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "publint": "0.3.25",
+    "tsdown": "0.23.12",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "valibot": "1.6.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
