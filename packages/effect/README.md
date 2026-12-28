@@ -4,8 +4,6 @@
 
 No runtime dependencies besides Effect, ESM only.
 
-**Not released yet.**
-
 ## The same jobs, as effects
 
 `tx` is the service in which your transaction is found:

@@ -4,8 +4,6 @@ The command `relay` for [Relay](https://github.com/priemskiyyy/relay): what is w
 
 No runtime dependencies besides Relay, ESM only.
 
-**Not released yet.**
-
 Write a `relay.config.ts` beside your `package.json`:
 
 <!-- examples/shop/relay.config.ts -->

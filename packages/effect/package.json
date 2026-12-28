@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/relay-effect",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Relay for Effect: orders join the transaction of the fiber, and a worker needs what its handlers need.",
   "keywords": [
     "effect",

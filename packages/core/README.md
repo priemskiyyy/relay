@@ -4,8 +4,6 @@ Jobs in your own PostgreSQL: ordered in the same transaction as your rows, and n
 
 No runtime dependencies, ESM only, no side effects on import. Node 22.18 or newer.
 
-**Not released yet.**
-
 ## What is in it
 
 - `job` says what work there is, `every` says what is done without an order, and `Relay` puts it together with a store.

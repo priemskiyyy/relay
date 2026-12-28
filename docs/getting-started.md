@@ -1,6 +1,10 @@
 # Getting started
 
-Relay needs Node 22.18 or newer, PostgreSQL 15 or newer, and a schema library with [Standard Schema](https://standardschema.dev), such as Zod from 3.24 on. It is not on npm yet.
+Relay needs Node 22.18 or newer, PostgreSQL 15 or newer, and a schema library with [Standard Schema](https://standardschema.dev), such as Zod from 3.24 on.
+
+```sh
+npm install @priemskiyyy/relay @priemskiyyy/relay-postgres
+```
 
 The packages are ES modules, and an app in CommonJS can use them too: write `"module": "nodenext"` into its `tsconfig.json`, with TypeScript 5.8 or newer. To test such an app, Jest needs Node 24.9 or newer and `NODE_OPTIONS=--experimental-vm-modules`.
 

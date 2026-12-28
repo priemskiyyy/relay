@@ -4,8 +4,6 @@ Webhooks among the jobs of [Relay](https://github.com/priemskiyyy/relay). Each o
 
 No runtime dependencies, ESM only, and only what every runtime has: `Request`, `Response` and Web Crypto.
 
-**Not released yet.**
-
 <!-- examples/webhooks/src/invoices.test.ts -->
 
 ```ts

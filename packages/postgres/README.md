@@ -4,8 +4,6 @@ The PostgreSQL store of [Relay](https://github.com/priemskiyyy/relay). Jobs wait
 
 No runtime dependencies, ESM only. PostgreSQL 15 or newer.
 
-**Not released yet.**
-
 ## The table
 
 `schema` is its SQL. Run it once, as a migration of yours.

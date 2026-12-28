@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/relay-cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The relay command: what is wrong with the jobs, why one of them does not run, how to take the failed ones again, and how to try a webhook.",
   "keywords": [
     "cli",

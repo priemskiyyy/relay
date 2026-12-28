@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/relay-postgres",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The PostgreSQL store of Relay, for postgres.js, Bun, pg, Kysely, Drizzle, Prisma and PGlite.",
   "keywords": [
     "postgres",

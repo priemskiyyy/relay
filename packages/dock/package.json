@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/dock",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Webhooks among your jobs: checked, stored, answered, and then done by a worker. Right when they come twice, late, in the wrong order, or never.",
   "keywords": [
     "webhooks",

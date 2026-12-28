@@ -2,8 +2,6 @@
 
 Jobs in your own PostgreSQL, for TypeScript. An order is a row in the same transaction as your rows, so it is there exactly when they are, and it is never lost.
 
-**Not released yet.**
-
 <!-- examples/shop/src/server.ts -->
 
 ```ts
