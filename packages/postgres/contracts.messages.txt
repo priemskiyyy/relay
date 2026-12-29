@@ -18,10 +18,10 @@ src/contracts/drivers.contracts.ts
     TS2769 No overload matches this call.
       Property 'sql' is missing in type '{}' but required in type '{ sql: SqlClient<SqlAsk>; }'.
   a question says whether it is in a transaction
-    TS2554 Expected 3 arguments, but got 2.
+    TS1360 Type '[string, never[]]' does not satisfy the expected type '[text: string, values: (string | number | null)[], transaction: TransactionSql | null]'.
+      Source has 2 element(s) but target requires 3.
   the client itself is no transaction
-    TS2345 Argument of type 'Sql' is not assignable to parameter of type 'TransactionSql<{}>'.
-      Type 'Sql<{}>' is missing the following properties from type 'TransactionSql<{}>': savepoint, prepare, rollback
+    TS2739 Type 'Sql<{}>' is missing the following properties from type 'TransactionSql<{}>': savepoint, prepare, rollback
   a client may read a date in its own way, so nobody can give one
     TS2322 Type 'Date' is not assignable to type 'string | number | null'.
   the store in memory has no tables
