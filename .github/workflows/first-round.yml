@@ -1,0 +1,31 @@
+# A measurement, not for main: how long the first round of `pnpm test:bugs` takes, and what is busy in it.
+name: first-round
+
+on:
+  push:
+    branches:
+      - "debug/first-round"
+
+permissions:
+  contents: read
+
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: "24"
+
+      - name: Rounds
+        run: bash scripts/rounds.sh

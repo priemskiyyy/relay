@@ -161,7 +161,7 @@ const runTests = (bug, words = []) => {
       cwd: copy,
       encoding: "utf8",
       // A test that failed may leave a transaction open, and to close its client then takes as long as a hook may.
-      timeout: 150_000,
+      timeout: 600_000,
       env: { ...process.env, PBT_FAILURE_DIR: path.join(copy, "failures") },
     },
   );
@@ -169,6 +169,12 @@ const runTests = (bug, words = []) => {
   // On GitHub, Vitest prints in colours, and no line begins with what it seems to begin with.
   const stdout = stripVTControlCharacters(printed.stdout ?? "");
   const stderr = stripVTControlCharacters(printed.stderr ?? "");
+
+  for (const [, file] of stdout.matchAll(
+    /^ ✓ *\|?\w*\|? *(\S+\.test\.ts .*ms)$/gm,
+  )) {
+    console.log(`FILE part ${part} ${file}`);
+  }
 
   const [, failed] = /(?:FAIL|×)\s+(.*)/.exec(stdout) ?? [];
 
@@ -207,7 +213,12 @@ const missed = [];
 
 // Without a bug they have to pass, or a failure says nothing about the bug.
 for (const tests of new Set(mine.map(findTests))) {
+  const began = Date.now();
   const answer = runTests(mine.find((bug) => findTests(bug) === tests));
+
+  console.log(
+    `ROUND part ${part} ${Object.keys(TESTS).find((key) => TESTS[key] === tests)} ${answer.kind} ${((Date.now() - began) / 1000).toFixed(1)}`,
+  );
 
   if (answer.kind !== "PASSED") {
     console.error(`${tests.join(" ")} fails without a bug, too.`, answer);
@@ -215,6 +226,9 @@ for (const tests of new Set(mine.map(findTests))) {
     process.exit(1);
   }
 }
+
+rmSync(copy, { recursive: true, force: true });
+process.exit(0);
 
 for (const bug of mine) {
   const { file, find, plant, name } = bug;
