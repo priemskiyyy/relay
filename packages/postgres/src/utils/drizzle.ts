@@ -4,6 +4,7 @@ import { assertUsable } from "src/utils/internal/assertUsable";
 import { closeConnection } from "src/utils/internal/closeConnection";
 import { createStore } from "src/utils/internal/createStore";
 import { keepAnswer } from "src/utils/internal/keepAnswer";
+import { lockSession } from "src/utils/internal/lockSession";
 import { toDrizzle } from "src/utils/internal/toDrizzle";
 
 type DrizzleAsk = Pick<DrizzleDatabase<never>, "execute">;
@@ -36,6 +37,8 @@ export const drizzle = <Transaction extends DrizzleAsk>({
       const trouble: { error: unknown }[] = [];
 
       const runOrClose = async (transaction: Transaction) => {
+        const lock = lockSession(db, transaction);
+
         try {
           const answer = await run(transaction);
 
@@ -49,6 +52,8 @@ export const drizzle = <Transaction extends DrizzleAsk>({
           closeConnection(transaction);
 
           throw error;
+        } finally {
+          lock();
         }
       };
 

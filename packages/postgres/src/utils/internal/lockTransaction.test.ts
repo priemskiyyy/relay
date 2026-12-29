@@ -1,4 +1,7 @@
-import { setTimeout as wait } from "node:timers/promises";
+import {
+  setImmediate as nextTurn,
+  setTimeout as wait,
+} from "node:timers/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { sql as text } from "drizzle-orm";
 import { drizzle as overPg } from "drizzle-orm/node-postgres";
@@ -7,6 +10,7 @@ import { drizzle as openDrizzle } from "drizzle-orm/postgres-js";
 import { Pool } from "pg";
 import postgresjs from "postgres";
 import { createDatabase } from "src/testing/createDatabase.fixture";
+import type { PostgresStore } from "src/types/PostgresStore";
 import { drizzle } from "src/utils/drizzle";
 import { lockTransaction } from "src/utils/internal/lockTransaction";
 import { pg } from "src/utils/pg";
@@ -208,6 +212,36 @@ test("Node hears of a late question that a client sends at once, also when nobod
   );
 });
 
+test("over pg, a prepared query of Drizzle is refused after its transaction", async () => {
+  const prepared: (() => Promise<unknown>)[] = [];
+
+  await drizzle({ db: overPg({ client: pool }) }).transaction(async (tx) => {
+    const insert = tx.insert(written).values({ text: "a" }).prepare("insert_a");
+
+    prepared.push(() => insert.execute());
+    await insert.execute();
+  });
+
+  for (const ask of prepared) {
+    await expect(ask()).rejects.toMatchObject({ cause: REFUSED.reason });
+  }
+
+  expect(prepared).toHaveLength(1);
+  expect(await list()).toEqual([["a"]]);
+});
+
+test("a Drizzle on one client of a pool goes on after a transaction", async () => {
+  const client = await pool.connect();
+  const own = overPg({ client });
+
+  await drizzle({ db: own }).transaction(async (tx) => {
+    await tx.insert(written).values({ text: "a" });
+  });
+
+  expect(await own.select().from(written)).toEqual([{ text: "a" }]);
+  client.release();
+});
+
 test("over pg, a query of Drizzle that was built in a transaction that was given up saves nothing", async () => {
   const late: PromiseLike<unknown>[] = [];
 
@@ -223,6 +257,37 @@ test("over pg, a query of Drizzle that was built in a transaction that was given
   await Promise.allSettled(late);
   expect(await list()).toEqual([]);
 });
+
+/** Its work fails while a question of it still waits for the lock of somebody else. */
+const failWhileAsking = <Transaction>(store: PostgresStore<Transaction>) =>
+  store.transaction(async (tx) => {
+    const asked = store.query("select pg_advisory_xact_lock(1)", [], tx);
+
+    await Promise.race([asked, nextTurn()]);
+
+    throw new Error("The work failed.");
+  });
+
+test.each([
+  { name: "pg", fail: () => failWhileAsking(pg({ pool })) },
+  {
+    name: "Drizzle over pg",
+    fail: () => failWhileAsking(drizzle({ db: overPg({ client: pool }) })),
+  },
+])(
+  "with $name, a failure is told at once, also while a question still runs",
+  async ({ fail }) => {
+    const said = await sql.begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(1)`;
+
+      const failed = fail().catch((error: unknown) => error);
+
+      return Promise.race([failed, wait(2_000, "It still waits.")]);
+    });
+
+    expect(said).toMatchObject({ message: "The work failed." });
+  },
+);
 
 /** A part of a transaction that goes on when its transaction was given up. */
 type Late = { until: Promise<void>; parts: Promise<unknown>[] };

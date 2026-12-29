@@ -118,6 +118,32 @@ export const testDriver = <Transaction>({
     assert.deepEqual(await written(), ["saved"]);
   });
 
+  test("a question that was made in time and awaited too late is saved with its transaction, or refused", async () => {
+    const { write } = getClient();
+    const { written } = await createHarness(getClient());
+    const store = getClient().open();
+    const made: unknown[] = [];
+    const saved: string[] = [];
+
+    await store.transaction(async (tx) => {
+      made.push(write(tx, "late"));
+    });
+
+    // It has the connection of the one before.
+    const other = store.transaction(async () => {
+      const [late] = await Promise.allSettled(made);
+
+      if (late?.status === "fulfilled") {
+        saved.push("late");
+      }
+
+      throw new Error("the work of somebody else failed");
+    });
+
+    await assert.rejects(other, /somebody else/);
+    assert.deepEqual(await written(), saved);
+  });
+
   test("work that gives its transaction back is saved, and says so", async () => {
     const { written } = await createHarness(getClient());
     const store = getClient().open();

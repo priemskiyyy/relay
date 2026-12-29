@@ -888,9 +888,27 @@ export const BUGS = [
     plant: "",
   },
   {
-    name: "a transaction that was given up can still write, with Drizzle",
+    name: "a failure waits for a question that still runs, with Drizzle",
     file: client("drizzle"),
     find: "          closeConnection(transaction);\n",
+    plant: "",
+  },
+  {
+    name: "a query that Drizzle built in a transaction still writes after its end",
+    file: client("drizzle"),
+    find: "          lock();\n",
+    plant: "",
+  },
+  {
+    name: "a query that Drizzle prepared in a transaction still writes after its end",
+    file: sql("lockSession"),
+    find: "  session.client = guarded;\n",
+    plant: "",
+  },
+  {
+    name: "a Drizzle on one client asks nothing any more after a transaction",
+    file: sql("lockSession"),
+    find: ' || session === readProperty(db, "session")',
     plant: "",
   },
   {
