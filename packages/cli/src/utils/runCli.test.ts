@@ -62,14 +62,30 @@ test("a program reads what there is, and what could not run", async () => {
     ]);
   }
 
-  const { code, said } = await type(["hooks", "send", "--json"], load);
+  const { code, said } = await type(["hook", "send", "--json"], load);
 
   const unknown: unknown = expect.stringMatching(
-    /^there is no command "hooks send"\./,
+    /^there is no command "hook send"\./,
   );
 
   expect(code).toBe(2);
   expect(JSON.parse(said)).toMatchObject({ ok: false, error: unknown });
+});
+
+test("whoever has hooks in a script hears where it is now", async () => {
+  const load = async () => ({});
+  const sent = ["hooks", "send", "stripe", "invoice.paid", "./x.json"];
+
+  expect(await type(sent, load)).toMatchObject({
+    code: 2,
+    said: "",
+    complained:
+      'relay: "hooks" is a command of its own now: npx @priemskiyyy/dock-cli send stripe invoice.paid ./x.json',
+  });
+
+  const { complained } = await type(["hooks"], load);
+
+  expect(complained).toMatch(/npx @priemskiyyy\/dock-cli$/);
 });
 
 test("a config that exports no relay", async () => {

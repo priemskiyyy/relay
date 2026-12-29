@@ -28,6 +28,12 @@ export const CLI_BUGS = [
     plant: "  if (!isUsable && Math.random() > 2) {",
   },
   {
+    name: "cli: whoever has hooks in a script hears nothing of Dock",
+    file: inside("utils/internal/runCommand"),
+    find: 'name === "hooks"',
+    plant: 'name === "hook"',
+  },
+  {
     name: "cli: a long queue is trouble while somebody works on it",
     file: inside("utils/internal/checkJob"),
     find: "running === 0 && ended === 0 && late > ONE_MINUTE",
