@@ -862,6 +862,13 @@ export const BUGS = [
     tests: "clients",
   },
   {
+    name: "work gives its connection to somebody else",
+    file: sql("lockTransaction"),
+    find: 'if (name === "release") {',
+    plant: "if (OVER === name) {",
+    tests: "clients",
+  },
+  {
     name: "a callback waits for ever when `query` was taken out of its transaction",
     file: sql("lockTransaction"),
     find: "return refuse(name, values);",

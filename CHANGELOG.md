@@ -7,6 +7,7 @@
 - With `pg`, a question that comes after its `finish` or `store.transaction` is refused, as with every other client. In 0.1.0 a write that nobody waited for went on after a transaction that was saved: outside of every transaction, or in that of somebody else, and it was gone when that one failed. Nobody heard of it. Now its promise, its callback or its stream gets the error.
 - A question that is sent too late is an error with every client, also when nobody waits for it. With PGlite, and with `execute()` of postgres.js and Drizzle, it was refused without a word. Node ends a process when nobody catches the error of a promise, so wait for every question.
 - `store.transaction` failed when its work gave back `tx` itself, with postgres.js, PGlite and Drizzle, although all was saved.
+- With `pg`, `tx.release()` throws inside of a transaction. It gave the connection to somebody else in the middle of it.
 - A `driver` of your own may be a class.
 
 ## @priemskiyyy/relay 0.1.0 - 2026-12-28
