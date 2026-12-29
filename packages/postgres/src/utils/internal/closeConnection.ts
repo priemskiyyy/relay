@@ -1,10 +1,4 @@
-const readProperty = (value: unknown, name: string): unknown => {
-  if (typeof value !== "object" || value === null) {
-    return undefined;
-  }
-
-  return Reflect.get(value, name);
-};
+import { readProperty } from "src/utils/internal/readProperty";
 
 /**
  * Closes the connection of a Drizzle transaction when it is one from a pool of `pg`, and PostgreSQL rolls back.
