@@ -22,6 +22,8 @@ import { postgres } from "src/utils/postgres";
 
 type Rows = { orders: { id: string } };
 
+type Question = Parameters<PostgresStore<TransactionSql>["query"]>;
+
 type Clients = {
   sql: Sql;
   bun: SQL;
@@ -113,13 +115,13 @@ export const verifyDrivers = ({
   postgres({});
 
   // @ts-expect-error a question says whether it is in a transaction
-  postgres({ sql }).query("select 1", []);
+  ["select 1", []] satisfies Question;
 
   // @ts-expect-error the client itself is no transaction
-  postgres({ sql }).query("select 1", [], sql);
+  ["select 1", [], sql] satisfies Question;
 
   // @ts-expect-error a client may read a date in its own way, so nobody can give one
-  postgres({ sql }).query("select $1", [new Date()], null);
+  ["select $1", [new Date()], null] satisfies Question;
 
   // @ts-expect-error the store in memory has no tables
   memory() satisfies PostgresStore<MemoryTransaction>;
