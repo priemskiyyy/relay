@@ -985,8 +985,20 @@ export const BUGS = [
   {
     name: "a question of a library is asked beside the transaction that it was given",
     file: sql("createStore"),
-    find: "query: driver.query,",
-    plant: "query: (text, values) => driver.query(text, values, null),",
+    find: "driver.query(text, values, transaction),",
+    plant: "driver.query(text, values, null),",
+  },
+  {
+    name: "a driver that is a class loses its `this` in a question",
+    file: sql("createStore"),
+    find: "(text, values, transaction) =>\n      driver.query(text, values, transaction),",
+    plant: "driver.query,",
+  },
+  {
+    name: "a driver that is a class loses its `this` in a transaction",
+    file: sql("createStore"),
+    find: "(run) => driver.transaction(run),",
+    plant: "driver.transaction,",
   },
   {
     name: "nobody hears that a transaction is one of another client",
