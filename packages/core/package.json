@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/relay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Jobs in your own PostgreSQL, ordered in the same transaction as your rows, and never lost.",
   "keywords": [
     "jobs",
