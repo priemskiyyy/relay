@@ -484,7 +484,7 @@ test("a function that a service is given ends with its worker, whatever it catch
 });
 
 test("a transaction that is given again later is one no more", async () => {
-  // As with `pg`, where it is a connection of the pool.
+  // As with a driver by hand, which gives a connection of the pool itself.
   const connection: MemoryTransaction = { undo: [] };
 
   const store = {
@@ -504,6 +504,7 @@ test("a transaction that is given again later is one no more", async () => {
       invoice: async ({ id }, { finish }) => {
         await finish(async () => {});
         await write(connection, id);
+        await write(connection, id);
       },
       mail: async () => {},
       reminder: async () => {},
@@ -515,10 +516,11 @@ test("a transaction that is given again later is one no more", async () => {
       database.rows.length = 0;
       await calls.invoice({ id: "o1" }, none);
     },
-    check: () => expect(database.rows).toEqual(["o1"]),
+    // Only a death between the two is told, so each of them has to be a step.
+    check: () => expect(database.rows).not.toHaveLength(1),
   });
 
-  await expect(attack).rejects.toThrow("the worker dies");
+  await expect(attack).rejects.toThrow("to not have a length of 1");
 });
 
 /** Attacks the handler of one invoice, with these services beside the usual ones. */
