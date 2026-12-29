@@ -3,7 +3,7 @@ import { readProperty } from "src/utils/internal/readProperty";
 /**
  * Closes the connection of a Drizzle transaction when it is one from a pool of `pg`, and PostgreSQL rolls back.
  *
- * Drizzle would give it back to the pool, and work that nobody waits for any more could still write on it, outside of every transaction. The other clients refuse that themselves.
+ * Drizzle would send a `rollback`, and wait for a question that still runs.
  */
 export const closeConnection = (transaction: unknown) => {
   const client = readProperty(readProperty(transaction, "session"), "client");
