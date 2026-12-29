@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { job, Relay } from "@priemskiyyy/relay";
 import type { RelayStore } from "@priemskiyyy/relay";
 import { schema } from "@priemskiyyy/relay-postgres";
+import type { PostgresStore } from "@priemskiyyy/relay-postgres";
 import { drizzle } from "@priemskiyyy/relay-postgres/drizzle";
 import { kysely } from "@priemskiyyy/relay-postgres/kysely";
 import { pg } from "@priemskiyyy/relay-postgres/pg";
@@ -12,7 +13,7 @@ import { pgTable, text } from "drizzle-orm/pg-core";
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
 import { createDatabase } from "src/testing/createDatabase.fixture";
-import { afterAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { z } from "zod";
 
 const order = { id: "o1" };
@@ -51,6 +52,24 @@ const expectOne = async (relay: { orphans: () => Promise<unknown> }) => {
   expect(await relay.orphans()).toEqual([]);
   await pool.query("truncate jobs, orders");
 };
+
+const createStock = <Transaction>(store: PostgresStore<Transaction>) => ({
+  take: async (item: string, { tx }: { tx: Transaction }) => {
+    const taken = await store.query(
+      "update stock set count = count - 1 where item = $1 and count > 0 returning count",
+      [item],
+      tx,
+    );
+
+    return taken.length > 0;
+  },
+});
+
+beforeAll(async () => {
+  await pool.query(
+    "create table stock (item text primary key, count int not null)",
+  );
+});
 
 afterAll(() => pool.end());
 
@@ -96,6 +115,31 @@ test("Drizzle", async () => {
   });
 
   await expectOne(relay);
+});
+
+test("a table of a library", async () => {
+  const store = pg({ pool });
+  const stock = createStock(store);
+  const { jobs, worker } = start(store);
+
+  await pool.query("insert into stock (item, count) values ('o1', 1)");
+  await jobs.ship({ order: order.id }, { tx: "none" });
+
+  const heard: boolean[] = [];
+
+  const { drain } = worker({
+    ship: async ({ order: item }, { finish }) => {
+      await finish(async (tx) => {
+        heard.push(await stock.take(item, { tx }));
+        heard.push(await stock.take(item, { tx }));
+      });
+    },
+  });
+
+  await drain();
+
+  expect(heard).toEqual([true, false]);
+  await pool.query("truncate jobs, orders");
 });
 
 test("a connection that breaks is reported, and Kysely goes on", async () => {

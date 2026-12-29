@@ -943,6 +943,12 @@ export const BUGS = [
     plant: "db.$queryRawUnsafe",
   },
   {
+    name: "a question of a library is asked beside the transaction that it was given",
+    file: sql("createStore"),
+    find: "query: driver.query,",
+    plant: "query: (text, values) => driver.query(text, values, null),",
+  },
+  {
     name: "the plugins of an app read the answers of Relay",
     file: client("kysely"),
     find: ".withoutPlugins()",

@@ -17,3 +17,13 @@ src/contracts/drivers.contracts.ts
   either a client or a driver
     TS2769 No overload matches this call.
       Property 'sql' is missing in type '{}' but required in type '{ sql: SqlClient<SqlAsk>; }'.
+  a question says whether it is in a transaction
+    TS2554 Expected 3 arguments, but got 2.
+  the client itself is no transaction
+    TS2345 Argument of type 'Sql' is not assignable to parameter of type 'TransactionSql<{}>'.
+      Type 'Sql<{}>' is missing the following properties from type 'TransactionSql<{}>': savepoint, prepare, rollback
+  a client may read a date in its own way, so nobody can give one
+    TS2322 Type 'Date' is not assignable to type 'string | number | null'.
+  the store in memory has no tables
+    TS1360 Type 'MemoryStore' does not satisfy the expected type 'PostgresStore<MemoryTransaction>'.
+      Property 'query' is missing in type 'MemoryStore' but required in type 'Pick<Driver<MemoryTransaction>, "query">'.

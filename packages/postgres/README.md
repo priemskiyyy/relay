@@ -42,6 +42,8 @@ await client.query("commit");
 
 [Each client, and what a million jobs cost](https://github.com/priemskiyyy/relay/blob/main/docs/postgres.md). For another one, a `Driver` is [two functions](https://github.com/priemskiyyy/relay/blob/main/docs/another-client.md).
 
+A library can keep [a table of its own](https://github.com/priemskiyyy/relay/blob/main/docs/postgres.md#a-table-of-a-library) beside `jobs`, over each of these clients: every store is a `PostgresStore`, with a `query` that takes the transaction.
+
 ## License
 
 MIT

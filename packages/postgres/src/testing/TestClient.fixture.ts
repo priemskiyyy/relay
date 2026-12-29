@@ -1,9 +1,9 @@
-import type { RelayStore } from "@priemskiyyy/relay";
+import type { PostgresStore } from "src/types/PostgresStore";
 
 /** A client of one driver, as a test of the store uses it. */
 export type TestClient<Transaction> = {
   /** Another store over the same table, as another machine would have it. */
-  open: () => RelayStore<Transaction>;
+  open: () => PostgresStore<Transaction>;
   /** Asks beside every transaction. */
   ask: (text: string) => Promise<object[]>;
   write: (transaction: Transaction, text: string) => Promise<unknown>;
