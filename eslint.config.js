@@ -103,7 +103,6 @@ const foreign = (allowed, message) => ({
 const entries = [
   "**/src/index.ts",
   "packages/core/src/testing.ts",
-  "packages/dock/src/testing.ts",
   "packages/postgres/src/{drizzle,kysely,pg,pglite,prisma}.ts",
   "examples/*/relay.config.ts",
 ];
@@ -211,22 +210,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/dock/src/**/*.ts"],
-    ignores: [...entries, ...unshipped],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        ...restrictions,
-        reexport,
-        oneExport,
-        foreign(
-          "^(src\\u002F|@priemskiyyy\\u002Frelay(\\u002Ftesting)?$)",
-          "Dock depends on Relay and nothing else.",
-        ),
-      ],
-    },
-  },
-  {
     files: ["packages/cli/src/**/*.ts"],
     ignores: [
       ...entries,
@@ -241,8 +224,8 @@ export default tseslint.config(
         reexport,
         oneExport,
         foreign(
-          "^(src\\u002F|node:|@priemskiyyy\\u002F(relay|dock(\\u002F\\w+)?)$)",
-          "The command depends on Node, Relay and Dock.",
+          "^(src\\u002F|node:|@priemskiyyy\\u002Frelay$)",
+          "The command depends on Node and Relay.",
         ),
       ],
     },

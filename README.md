@@ -76,20 +76,20 @@ emails: expected 2 to be 1
 5. [Looking after it](docs/care.md): what failed, new names, old rows, deploys.
 6. [PostgreSQL](docs/postgres.md): your client, and what a million jobs cost.
 7. [Another client](docs/another-client.md): two functions, and the laws that check them.
-8. [Webhooks](docs/webhooks.md) with Dock: each done once, in any order, and found when they never came. [The senders](docs/webhook-senders.md), and [how to test it](docs/webhook-testing.md).
-9. [The commands](docs/commands.md): what is wrong, why a job does not run, how to take the failed ones again, and how to try a webhook on this machine.
+8. [The commands](docs/commands.md): what is wrong, why a job does not run, and how to take the failed ones again.
 
-[A small shop](examples/shop) uses all of it: its jobs, its webhooks, its work, its server and its tests. [Another app](examples/webhooks) uses all of Dock.
+[A small shop](examples/shop) uses all of it: its jobs, its webhooks, its work, its server and its tests.
+
+For webhooks there is [Dock](https://github.com/priemskiyyy/dock), `@priemskiyyy/dock`: they become jobs of Relay, each done once, in any order, and found when they never came.
 
 ## Packages
 
-| Package                                            | What it is                                                                                                                                                      |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@priemskiyyy/relay`](packages/core)              | `job`, `every` and `Relay`. No runtime dependencies. `/testing` has `simulate`, the memory store and `testRelayStore`                                           |
-| [`@priemskiyyy/relay-postgres`](packages/postgres) | The store in PostgreSQL, for seven clients                                                                                                                      |
-| [`@priemskiyyy/relay-effect`](packages/effect)     | The same jobs for Effect: an order joins the transaction of the fiber                                                                                           |
-| [`@priemskiyyy/dock`](packages/dock)               | Webhooks among your jobs, from eleven senders and from any other. No runtime dependencies. `/testing` has `anyOrder`, `storm`, `createWebhook` and `testSender` |
-| [`@priemskiyyy/relay-cli`](packages/cli)           | The command `relay`: `doctor`, `why`, `replay`, `dismiss`, and `hooks` for webhooks                                                                             |
+| Package                                            | What it is                                                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`@priemskiyyy/relay`](packages/core)              | `job`, `every` and `Relay`. No runtime dependencies. `/testing` has `simulate`, the memory store and `testRelayStore` |
+| [`@priemskiyyy/relay-postgres`](packages/postgres) | The store in PostgreSQL, for seven clients                                                                            |
+| [`@priemskiyyy/relay-effect`](packages/effect)     | The same jobs for Effect: an order joins the transaction of the fiber                                                 |
+| [`@priemskiyyy/relay-cli`](packages/cli)           | The command `relay`: `doctor`, `why`, `replay` and `dismiss`                                                          |
 
 ## License
 

@@ -8,7 +8,6 @@ const STEPS = [
   ["lint:prettier", "lint:typescript", "lint:words", "test:docs"],
   ["test:unit"],
   ["test:proofs"],
-  ["test:outage"],
   ["lint:eslint", "test:contracts", "test:any"],
   ["test:lint"],
   ["test:package"],

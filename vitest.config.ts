@@ -43,18 +43,6 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@priemskiy{3}\/dock\/testing$/,
-        replacement: readSource("./packages/dock/src/testing.ts"),
-      },
-      {
-        find: /^@priemskiy{3}\/dock\/(\w+)$/,
-        replacement: readSource("./packages/dock/src/senders/$1.ts"),
-      },
-      {
-        find: "@priemskiyyy/dock",
-        replacement: readSource("./packages/dock/src/index.ts"),
-      },
-      {
         find: "@priemskiyyy/relay/testing",
         replacement: readSource("./packages/core/src/testing.ts"),
       },
@@ -76,12 +64,14 @@ export default defineConfig({
     globals: false,
     allowOnly: false,
     restoreMocks: true,
+    // Dock comes from npm. Outside of Vite it would look for a Relay that was built.
+    server: { deps: { inline: ["@priemskiyyy/dock"] } },
     projects: [
       {
         extends: true,
         test: {
           name: "core",
-          include: ["packages/{core,dock}/src/**/*.test.ts"],
+          include: ["packages/core/src/**/*.test.ts"],
         },
       },
       {
@@ -92,14 +82,6 @@ export default defineConfig({
             "{packages/{postgres,effect,cli},proofs,examples/*}/src/**/*.test.ts",
           ],
           globalSetup: "./scripts/vitest-postgres.mjs",
-          // For the example, which does not start without its secrets.
-          env: {
-            STRIPE_WEBHOOK_SECRET: "only-for-tests",
-            GITHUB_WEBHOOK_SECRET: "only-for-tests",
-            WHATSAPP_APP_SECRET: "only-for-tests",
-            WHATSAPP_VERIFY_TOKEN: "only-for-tests",
-            RESEND_WEBHOOK_SECRET: "b25seS1mb3ItdGVzdHM=",
-          },
           // They open databases first, and PGlite is a whole PostgreSQL of its own.
           hookTimeout: 60_000,
           // A law that is given up goes on beside the next ones, and they fail with it.
