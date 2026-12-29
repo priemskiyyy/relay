@@ -27,9 +27,10 @@ const ENDS = new Set<unknown>(["commit", "rollback"]);
  */
 export const lockSession = (db: unknown, transaction: unknown) => {
   const session = readProperty(transaction, "session");
+  const below = readProperty(db, "session");
 
-  // A Drizzle on one client has the same session for all that it asks, also after the end.
-  if (!isPoolSession(session) || session === readProperty(db, "session")) {
+  // A Drizzle on one client asks everything in the same session, also after the end. Behind an object of the app nobody can tell, and then its next question is worth more than a lock.
+  if (!isPoolSession(session) || below === undefined || session === below) {
     return () => {};
   }
 

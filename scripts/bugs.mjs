@@ -908,7 +908,13 @@ export const BUGS = [
   {
     name: "a Drizzle on one client asks nothing any more after a transaction",
     file: sql("lockSession"),
-    find: ' || session === readProperty(db, "session")',
+    find: " || session === below",
+    plant: "",
+  },
+  {
+    name: "a Drizzle behind an object of the app asks nothing any more after a transaction",
+    file: sql("lockSession"),
+    find: " || below === undefined",
     plant: "",
   },
   {
