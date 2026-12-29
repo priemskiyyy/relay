@@ -71,7 +71,7 @@ Exactly one run waits, whatever the number of machines. When no machine was ther
 
 Where the clocks go forward and skip the time of a run, it comes right after they did. Where they go back and the time comes twice, it is the first of the two.
 
-A deploy that changes the time of a schedule loses no run. While machines of both versions are there, the old time and the new one may both be done. A schedule that gets a new name is done twice in those minutes, when it is one of every minute or less.
+A deploy that changes the time of a schedule loses no run, with one exception: from 03:30 to 03:00, and the deploy comes between the two. The new time is over then, and the old one is gone, so the next run is the one of tomorrow. The other way round, from 03:00 to 03:30, both are done on that day. While machines of both versions are there, the old time and the new one may both be done. A schedule that gets a new name is done twice in those minutes, when it is one of every minute or less.
 
 ## How to order
 
