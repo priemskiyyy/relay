@@ -17,6 +17,8 @@ Use a Node version of `engines` in `package.json` and the pnpm version named the
 
 Webhooks are in [the repository of Dock](https://github.com/priemskiyyy/dock). Dock is a part, and `part` is all that Relay knows about it. A change of `part` or of the types around it has to be tried with Dock, too.
 
+Dock 0.1.0 on npm links to six files that were here, such as `docs/webhooks.md`. At each of these places one sentence says where the file is now. They may go when nobody uses that version any more.
+
 ## Checks
 
 | Command                              | What it proves                                                                              |
