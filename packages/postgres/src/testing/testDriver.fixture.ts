@@ -90,6 +90,34 @@ export const testDriver = <Transaction>({
     assert.deepEqual(await written(), ["kept", "beside"]);
   });
 
+  test("a question that comes after its transaction is refused, however that ended", async () => {
+    const { written } = await createHarness(getClient());
+    const store = getClient().open();
+    const insert = "insert into written (text) values ($1)";
+    const ended: Transaction[] = [];
+
+    const failed = store.transaction(async (tx) => {
+      ended.push(tx);
+
+      throw new Error("the work failed");
+    });
+
+    await assert.rejects(failed, /the work failed/);
+
+    // It comes last, because a failure may close the connection that both of them had.
+    await store.transaction(async (tx) => {
+      ended.push(tx);
+      await store.query(insert, ["saved"], tx);
+    });
+
+    for (const tx of ended) {
+      await assert.rejects(store.query(insert, ["late"], tx));
+    }
+
+    assert.equal(ended.length, 2);
+    assert.deepEqual(await written(), ["saved"]);
+  });
+
   test("a job runs again when its work sends a rollback of its own", async () => {
     const { send } = getClient();
     const { store, write, written } = await createHarness(getClient());

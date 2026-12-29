@@ -98,7 +98,7 @@ Prisma 6 never gives a connection back that broke in a transaction. When that ha
 
 ## Good to know
 
-- **Wait for each order.** With `pg` and what stands on it, an order that you did not wait for goes on after your transaction has failed, and may be written outside of it. So do not put an order beside something that can fail in one `Promise.all`.
+- **Wait for each order.** `finish` and `store.transaction` refuse a question that comes after their end, with every client of Relay. In a transaction that you begin yourself, `pg` does not, and neither does Drizzle over it. There, an order that you did not wait for goes on after the end. It is written outside of your transaction, or in that of somebody else. So do not put an order beside something that can fail in one `Promise.all`.
 - **An error that you catch.** After a question that failed, PostgreSQL saves nothing more of a transaction. When `save` in `finish` catches such an error, `finish` throws, and the job is tried again.
 - **A `rollback` that you call.** With postgres.js 4, PGlite and Drizzle a transaction has one. `finish` throws then, because the job would be done without its rows, and the job is tried again. In a savepoint it takes back only that part. When you send `rollback` as SQL, `finish` does not hear of it. The job is tried again all the same, and `onError` is told. But what you write after it is in no transaction, so it is there twice in the end.
 - **Wait for each savepoint, too.** With postgres.js, Bun and Drizzle, `finish` throws when its `save` is over and a savepoint that it opened is still at work.

@@ -1,4 +1,5 @@
 import { createRefusal } from "src/utils/internal/createRefusal";
+import { tellOfError } from "src/utils/internal/tellOfError";
 
 /** What opens a transaction inside of this one, and gives it to a function. */
 const OPENERS = new Set<PropertyKey>(["savepoint", "transaction", "begin"]);
@@ -9,7 +10,7 @@ const OVER =
 /**
  * The same transaction, and a way to lock it. After that nobody can ask it anything, nor the ones that were opened inside of it.
  *
- * A `save` that took too long goes on, and does not know that nobody waits for it. With postgres.js 3 and an older PGlite it could still write then, outside of every transaction.
+ * A `save` that took too long goes on, and does not know that nobody waits for it. With `pg`, postgres.js 3 and an older PGlite it could still write then, outside of every transaction or in that of somebody else.
  */
 export const lockTransaction = <Transaction extends object>(
   transaction: Transaction,
@@ -17,9 +18,21 @@ export const lockTransaction = <Transaction extends object>(
   const state = { isOver: false, isRolledBack: false, partsAtWork: 0 };
   const refusal = createRefusal(OVER);
 
+  const refuseQuery = (values: unknown[]) =>
+    tellOfError(values, new Error(OVER)) ?? refusal;
+
+  // With Drizzle, `query` is no method, and has a name for each table.
+  const lateQuery = new Proxy(refusal, {
+    apply: (_, _self: unknown, values: unknown[]) => refuseQuery(values),
+  });
+
   const guard = <Guarded extends object>(guarded: Guarded): Guarded =>
     new Proxy(guarded, {
       get: (target, name): unknown => {
+        if (state.isOver && name === "query") {
+          return lateQuery;
+        }
+
         if (state.isOver) {
           return Reflect.get(refusal, name);
         }
@@ -33,6 +46,10 @@ export const lockTransaction = <Transaction extends object>(
         // A method runs on the transaction itself, because one with private fields refuses anything else.
         return new Proxy(value, {
           apply: (method, _: unknown, values: unknown[]): unknown => {
+            if (state.isOver && name === "query") {
+              return refuseQuery(values);
+            }
+
             if (state.isOver) {
               return refusal;
             }

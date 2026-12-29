@@ -785,7 +785,7 @@ export const BUGS = [
     plant: 'if (value === "never") {',
   },
   {
-    name: "a transaction that was given up can still write, with pg",
+    name: "a connection that broke in a transaction stays in the pool, with pg",
     file: client("pg"),
     find: "client.release(true);",
     plant: 'await client.query("rollback", []);\n        client.release();',
@@ -795,6 +795,46 @@ export const BUGS = [
     file: client("pg"),
     find: 'if (command === "ROLLBACK") {',
     plant: 'if (command === "NEVER") {',
+  },
+  {
+    name: "a transaction that was saved can still write, with pg",
+    file: client("pg"),
+    find: "run(transaction)",
+    plant: "run(client)",
+  },
+  {
+    name: "a transaction can still write while it is saved, with pg",
+    file: client("pg"),
+    find: 'lock();\n\n        const { command } = await client.query("commit", []);',
+    plant:
+      'const { command } = await client.query("commit", []);\n\n        lock();',
+  },
+  {
+    name: "a transaction that was given up says that its client was closed, with pg",
+    file: client("pg"),
+    find: "lock();\n        // This closes",
+    plant: "// This closes",
+  },
+  {
+    name: "a callback that comes too late waits for ever",
+    file: sql("tellOfError"),
+    find: "values.find(isCallable) ?? handleError",
+    plant: "handleError",
+    tests: "clients",
+  },
+  {
+    name: "a stream that comes too late waits for ever",
+    file: sql("tellOfError"),
+    find: "values.find(isCallable) ?? handleError",
+    plant: "values.find(isCallable)",
+    tests: "clients",
+  },
+  {
+    name: "a callback waits for ever when `query` was taken out of its transaction",
+    file: sql("lockTransaction"),
+    find: "return refuseQuery(values);",
+    plant: "return refusal;",
+    tests: "clients",
   },
   {
     name: "a connection that breaks ends the process",

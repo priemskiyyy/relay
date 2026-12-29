@@ -2,6 +2,7 @@ import type { PgPool } from "src/types/PgPool";
 import { askPg } from "src/utils/internal/askPg";
 import { createStore } from "src/utils/internal/createStore";
 import { createUnsavedError } from "src/utils/internal/createUnsavedError";
+import { lockTransaction } from "src/utils/internal/lockTransaction";
 
 type PgClient = {
   query: (
@@ -68,11 +69,16 @@ export const pg = <Client extends PgClient>({
     query: (text, values, client) => askPg(client ?? pool, text, values),
     transaction: async (run) => {
       const client = await connect();
+      const { transaction, lock } = lockTransaction(client);
 
       try {
         await client.query("begin", []);
 
-        const answer = await run(client);
+        const answer = await run(transaction);
+
+        // After this the pool gives the connection to somebody else, and a late question would land in their transaction.
+        lock();
+
         const { command } = await client.query("commit", []);
 
         // After an error that `run` caught, PostgreSQL takes everything back, and does not complain.
@@ -84,7 +90,8 @@ export const pg = <Client extends PgClient>({
 
         return answer;
       } catch (error) {
-        // This closes the connection, and PostgreSQL rolls back. In the pool, work that nobody waits for any more could still write on it, outside of every transaction.
+        lock();
+        // This closes the connection, and PostgreSQL rolls back. An order to roll back would wait for a question that still runs, and a broken connection would never go back to the pool.
         client.release(true);
 
         throw error;
