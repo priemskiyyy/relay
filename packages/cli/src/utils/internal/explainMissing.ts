@@ -20,14 +20,11 @@ const explainEnd = (until: Job["rules"]["until"]) => {
 const BEGINNING =
   "It was never ordered, or its transaction was rolled back, or";
 
-const KEYS =
-  "The key of a webhook begins with its sender: `stripe:evt_1`, and `stripe.customer:cus_1` for one whom you follow.";
-
 /** Why no job has a key or an id that somebody knows. */
-export const explainMissing = ({ rules, part }: Job) => {
+export const explainMissing = ({ path, rules, part }: Job) => {
   // What orders the jobs of a part says each time for how long the key counts.
   if (part !== null) {
-    return `${BEGINNING} its key is free again: only its id finds it then. ${KEYS}`;
+    return `${BEGINNING} its key is free again: only its id finds it then. \`${path.join(".")}\` gives its jobs their keys itself, and its docs say how they look.`;
   }
 
   return `${BEGINNING} ${explainEnd(rules.until)}.`;

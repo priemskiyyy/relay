@@ -1,8 +1,7 @@
-import { dock, follow } from "@priemskiyyy/dock";
-import { stripe } from "@priemskiyyy/dock/stripe";
 import { every, job, Relay } from "@priemskiyyy/relay";
 import { postgres, schema } from "@priemskiyyy/relay-postgres";
 import postgresjs from "postgres";
+import { createInbox } from "src/testing/createInbox.fixture";
 import { NTH, toShortIds } from "src/testing/shortIds.fixture";
 import { runCli } from "src/utils/runCli";
 import { z } from "zod";
@@ -38,12 +37,6 @@ const createDatabase = async (name: string, isolation: string) => {
 
 const letter = z.object({ to: z.string() });
 
-const customer = follow({
-  on: ["customer.*"],
-  data: z.object({ id: z.string() }),
-  id: ({ id }) => id,
-});
-
 const jobs = {
   mails: {
     letter: job({
@@ -69,13 +62,7 @@ const jobs = {
       lane: { by: ({ album }) => album, atOnce: 2 },
     }),
   },
-  webhooks: dock({
-    stripe: stripe({
-      secrets: ["whsec_a-test"],
-      events: { "invoice.paid": z.object({ total: z.number() }) },
-      follow: { customer },
-    }),
-  }),
+  inbox: createInbox(),
 };
 
 /** A shop with a database of its own, and what somebody sees who types a command there. */
@@ -112,11 +99,9 @@ export const openShop = async (
     words: string[],
     {
       answer,
-      file = "{}",
       meanwhile = async () => {},
     }: {
       answer?: string;
-      file?: string;
       meanwhile?: () => Promise<unknown>;
     } = {},
   ) => {
@@ -138,9 +123,6 @@ export const openShop = async (
       complain: write,
       question: answer === undefined ? null : question,
       load: async () => ({ relay }),
-      read: async () => file,
-      lookup: async () => ["127.0.0.1"],
-      fetch: (url, init) => relay.jobs.webhooks.stripe(new Request(url, init)),
     });
 
     return [...lines, `ends with ${code}`];
@@ -170,13 +152,7 @@ export const openShop = async (
           digest: end,
         },
         photos: { resize: end },
-        webhooks: {
-          stripe: {
-            "invoice.paid": end,
-            missed: null,
-            follow: { customer: { look: end, everyone: () => [] } },
-          },
-        },
+        inbox: { letter: end },
       })
       .drain();
 

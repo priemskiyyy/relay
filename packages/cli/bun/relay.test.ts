@@ -1,6 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
-import { createServer } from "node:http";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "bun:test";
 
@@ -28,50 +26,4 @@ test("the command runs with Bun and its client", () => {
   expect(stderr).toBe("");
   expect(stdout).toMatch(/^TABLE {2}PostgreSQL \S+ has no table `jobs` here/);
   expect(status).toBe(1);
-});
-
-/** A server that writes down who was asked. */
-const listen = async (name: string, asked: string[]) => {
-  const server = createServer((_, response) => {
-    asked.push(name);
-    response.end('{ "answer": "queued" }');
-  });
-
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-
-  const address = server.address();
-  const port = typeof address === "object" ? address?.port : address;
-
-  return { server, url: `http://127.0.0.1:${port}` };
-};
-
-test("a webhook for this machine goes to no proxy", async () => {
-  const asked: string[] = [];
-  const app = await listen("app", asked);
-  const proxy = await listen("proxy", asked);
-
-  const command = spawn(
-    process.execPath,
-    [
-      find("packages/cli/dist/relay.js"),
-      ...["hooks", "send", "stripe", "invoice.paid", "-", "--to", app.url],
-    ],
-    {
-      ...shop,
-      env: { ...shop.env, HTTP_PROXY: proxy.url, NO_PROXY: "", no_proxy: "" },
-    },
-  );
-
-  command.stdin.end('{ "metadata": { "order": "o1" } }');
-
-  const code = await new Promise((resolve) => {
-    command.on("close", resolve);
-  });
-
-  app.server.close();
-  proxy.server.close();
-
-  expect(asked).toEqual(["app"]);
-  expect(code).toBe(0);
 });

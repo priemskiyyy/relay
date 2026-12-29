@@ -96,25 +96,19 @@ const write = (name, text) => {
 const verifyCommand = async () => {
   const { url, stop } = await startPostgres();
 
-  const type = (words, cwd = consumer, input = { total: 20 }) => {
+  const type = (words, cwd = consumer) => {
     const { status, stdout, stderr } = spawnSync(
       path.join(consumer, "node_modules", ".bin", "relay"),
       words,
       {
         cwd,
         encoding: "utf8",
-        input: JSON.stringify(input),
         timeout: 20_000,
         env: {
           ...process.env,
           SHOP_DATABASE_URL: url,
           SHOP_STRIPE_SECRETS: "whsec_a-test",
           SHOP_RESEND_SECRETS: "whsec_YS1zZWNyZXQ=",
-          // Nobody is there. What goes to this machine may not go through another one.
-          HTTP_PROXY: "http://127.0.0.1:3",
-          NODE_USE_ENV_PROXY: "1",
-          NO_PROXY: "",
-          no_proxy: "",
         },
       },
     );
@@ -122,8 +116,8 @@ const verifyCommand = async () => {
     return { status, stdout, stderr };
   };
 
-  const expectAnswer = (words, status, text, cwd, input) => {
-    const answer = type(words, cwd, input);
+  const expectAnswer = (words, status, text, cwd) => {
+    const answer = type(words, cwd);
 
     assert.equal(answer.status, status, JSON.stringify(answer));
     assert.match(`${answer.stdout}${answer.stderr}`, text);
@@ -149,16 +143,12 @@ export const relay = new Relay({ store: postgres({ sql }), jobs });
     );
     write(
       "shop/jobs.ts",
-      `import { dock } from "@priemskiyyy/dock";
-import { stripe } from "@priemskiyyy/dock/stripe";
-import { job } from "@priemskiyyy/relay";
+      `import { every, job } from "@priemskiyyy/relay";
 import * as z from "zod";
-
-const events: { [name: string]: z.ZodType } = { "invoice.paid": z.unknown() };
 
 export const jobs = {
   greet: job({ input: z.object({ name: z.string() }) }),
-  webhooks: dock({ stripe: stripe({ secrets: ["whsec_a-test"], events }) }),
+  digest: every("1d"),
 };
 `,
     );
@@ -197,11 +187,11 @@ export const start = async () => {
       "relay.config.ts",
       'import { start } from "@/start";\n\nawait start();\n\nexport { relay } from "./shop";',
     );
-    // Nobody has worked here yet, so nobody looks for webhooks that never came.
+    // Nobody has worked here yet, so nobody has planned the digest.
     expectAnswer(
       ["doctor"],
       1,
-      /ok {5}1 waiting, 1 of them due, 0 running\nLATE {3}webhooks\.again: /,
+      /ok {5}1 waiting, 1 of them due, 0 running\nLATE {3}digest: /,
     );
     expectAnswer(["why", "greet", id], 0, /Does a machine do `greet`/);
 
@@ -221,23 +211,6 @@ export const start = async () => {
     assert.equal(JSON.parse(program.stdout).found[0].id, id);
     assert.match(program.stderr, /injecting 2\nhello\nhello\n/);
     expectAnswer(["replay", "greet"], 0, /No greet has failed for good/);
-    expectAnswer(
-      [
-        ...["hooks", "send", "stripe", "invoice.paid", "-"],
-        ...["--to", "http://127.0.0.1:2"],
-      ],
-      1,
-      /Nobody answers at http:\/\/127\.0\.0\.1:2\/, .*ECONNREFUSED 127\.0\.0\.1:2\b/,
-    );
-
-    expectAnswer(
-      ["hooks", "check", "stripe", "-"],
-      0,
-      /^https:\/\/a\.test: everything you listen to is switched on\.\n/,
-      consumer,
-      { url: "https://a.test", enabled_events: ["invoice.paid"] },
-    );
-
     // The shop of the docs, which knows nothing about the job of this app.
     expectAnswer(
       ["doctor"],
@@ -377,9 +350,6 @@ try {
     `import { every, job, Relay } from "@priemskiyyy/relay";
 import type { WorkOf } from "@priemskiyyy/relay";
 import { memory, simulate } from "@priemskiyyy/relay/testing";
-import { dock } from "@priemskiyyy/dock";
-import { standard } from "@priemskiyyy/dock/standard";
-import { stripe } from "@priemskiyyy/dock/stripe";
 import { postgres, schema } from "@priemskiyyy/relay-postgres";
 import type { Driver } from "@priemskiyyy/relay-postgres";
 import { kysely } from "@priemskiyyy/relay-postgres/kysely";
@@ -436,33 +406,7 @@ if (!schema.includes("create table") || !asked.some((text) => text.includes("ins
   throw new Error("The store asked nothing");
 }
 
-const secrets = ["whsec_YS1zZWNyZXQ="];
-
-const webhooks = dock({
-  stripe: stripe({ secrets, events: { "invoice.paid": z.object({ total: z.number() }) } }),
-  mails: standard({ secrets, events: { "email.bounced": z.object({ to: z.string() }) } }),
-});
-
-// Exported, so an app that writes its own declarations can name every type in it.
-export const shop = simulate(new Relay({ store, jobs: { webhooks } }), {
-  world: () => ({ paid: [0] }),
-  work: ({ paid }) => ({
-    webhooks: {
-      stripe: {
-        "invoice.paid": async ({ total }, { event }) => {
-          paid.push(total, event.id.length);
-        },
-        missed: null,
-      },
-      mails: { "email.bounced": async () => {} },
-    },
-  }),
-});
-
-const answers = await shop.receive.webhooks.stripe("invoice.paid", { total: 20 }, { times: 2 });
-await shop.run();
-
-console.log(seen.join(" "), [kysely, pg, pglite, prisma].length, answers.join(), shop.world.paid.join());
+console.log(seen.join(" "), [kysely, pg, pglite, prisma].length);
 `,
   );
 
@@ -509,85 +453,17 @@ await Effect.runPromise(Effect.scoped(program));
   // The packages are ES modules, and an app in CommonJS may ask for them with `require`.
   writeFileSync(
     path.join(consumer, "common.cts"),
-    `import { dock } from "@priemskiyyy/dock";
-import { Relay } from "@priemskiyyy/relay";
+    `import { Relay } from "@priemskiyyy/relay";
 import { simulate } from "@priemskiyyy/relay/testing";
 import { effect } from "@priemskiyyy/relay-effect";
 import { postgres } from "@priemskiyyy/relay-postgres";
 
-console.log([dock, Relay, simulate, effect, postgres].map((one) => typeof one).join(" "));
-`,
-  );
-
-  writeFileSync(
-    path.join(consumer, "dock.ts"),
-    `import { Relay } from "@priemskiyyy/relay";
-import { memory, simulate } from "@priemskiyyy/relay/testing";
-import { dock, follow } from "@priemskiyyy/dock";
-import { stripe } from "@priemskiyyy/dock/stripe";
-import { anyOrder } from "@priemskiyyy/dock/testing";
-import * as z from "zod";
-
-// Exported, so an app that writes its own declarations can name every type in it.
-export const webhooks = dock({
-  stripe: stripe({
-    secrets: ["a-long-secret"],
-    events: { "invoice.paid": z.object({ customer: z.string() }) },
-    follow: {
-      customer: follow({
-        on: ["customer.*"],
-        data: z.object({ id: z.string() }),
-        id: ({ id }) => id,
-      }),
-    },
-  }),
-});
-
-const relay = new Relay({ store: memory(), jobs: { webhooks } });
-
-export const start = () =>
-  simulate(relay, {
-    world: () => ({ thanked: new Set<string>(), copied: new Set<string>() }),
-    work: ({ thanked, copied }) => ({
-      webhooks: {
-        stripe: {
-          "invoice.paid": async ({ customer }) => {
-            thanked.add(customer);
-          },
-          missed: null,
-          follow: {
-            customer: {
-              look: async ({ id }) => {
-                copied.add(id);
-              },
-              everyone: () => ["cus_1"],
-            },
-          },
-        },
-      },
-    }),
-  });
-
-const { stories } = await anyOrder(start, {
-  events: {
-    paid: ({ receive }) => receive.webhooks.stripe("invoice.paid", { customer: "cus_1" }, { times: 2 }),
-    created: ({ receive }) => receive.webhooks.stripe("customer.created", { id: "cus_1" }),
-  },
-  lost: "never",
-  check: ({ world: { thanked, copied } }) => {
-    if (thanked.size !== 1 || copied.size !== 1) {
-      throw new Error("Not done once");
-    }
-  },
-});
-
-console.log(stories);
+console.log([Relay, simulate, effect, postgres].map((one) => typeof one).join(" "));
 `,
   );
 
   for (const [file, project, skipLibCheck] of [
     ["index.ts", "tsconfig.json", false],
-    ["dock.ts", "tsconfig.dock.json", false],
     ["drizzle.ts", "tsconfig.drizzle.json", true],
     ["effect.ts", "tsconfig.effect.json", true],
     ["common.cts", "tsconfig.common.json", true],
@@ -626,13 +502,11 @@ console.log(stories);
     );
     assert.equal(
       run("node", ["common.cjs"]).trim(),
-      Array(5).fill("function").join(" "),
+      Array(4).fill("function").join(" "),
     );
-    run(path.join(workspace, compiler), ["-p", "tsconfig.dock.json"]);
-    assert.equal(run("node", ["dock.js"]).trim(), "6");
     assert.equal(
       run("node", ["index.js"]).trim(),
-      "Ada 2026-01-01T01:00:00.000Z 4 200,200 0,20,8",
+      "Ada 2026-01-01T01:00:00.000Z 4",
     );
   }
 
