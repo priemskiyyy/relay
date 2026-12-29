@@ -1,6 +1,6 @@
 # Changelog
 
-## @priemskiyyy/relay-postgres 0.1.1 - Unreleased
+## @priemskiyyy/relay-postgres 0.1.1 - 2026-12-30
 
 - Every store is a `PostgresStore` now. Its `query` asks your database in the transaction that it is given, or beside every one with `null`, so a library can keep [a table of its own](docs/postgres.md#a-table-of-a-library) over every client that Relay knows.
 - A transaction of another client is refused in words, and not with `client.query is not a function`.
