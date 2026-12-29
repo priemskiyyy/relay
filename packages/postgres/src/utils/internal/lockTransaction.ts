@@ -63,6 +63,12 @@ export const lockTransaction = <Transaction extends object>(
               return refuse(name, values);
             }
 
+            if (name === "release") {
+              throw new Error(
+                "The connection of this transaction goes back to its pool by itself, so do not call `release`.",
+              );
+            }
+
             if (OPENERS.has(name)) {
               return open((guardWork): unknown =>
                 Reflect.apply(method, target, values.map(guardWork)),

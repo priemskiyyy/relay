@@ -296,6 +296,19 @@ test("a question that comes while its transaction is saved is refused", async ()
   expect(asked).toEqual(["begin", "commit"]);
 });
 
+test("work that releases its connection saves nothing, and is told why", async () => {
+  const { pool, store, list } = await openSingle("pg_release");
+
+  const saved = store.transaction(async (tx) => {
+    await tx.query("insert into written (text) values ('order')");
+    tx.release();
+  });
+
+  await expect(saved).rejects.toThrow("so do not call `release`");
+  expect(await list()).toEqual([]);
+  await pool.end();
+});
+
 test("a connection that breaks in a transaction does not stay in the pool", async () => {
   const { pool, store } = await openSingle("pg_broken");
 
