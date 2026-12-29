@@ -10,6 +10,7 @@ import { drizzle as openDrizzle } from "drizzle-orm/postgres-js";
 import { Pool } from "pg";
 import postgresjs from "postgres";
 import { createDatabase } from "src/testing/createDatabase.fixture";
+import type { DrizzleDatabase } from "src/types/DrizzleDatabase";
 import type { PostgresStore } from "src/types/PostgresStore";
 import { drizzle } from "src/utils/drizzle";
 import { lockTransaction } from "src/utils/internal/lockTransaction";
@@ -172,9 +173,14 @@ test("Node hears of a late question that a client sends at once, also when nobod
       () => tx.query(insert),
       () => tx.exec(insert),
       () => tx.sql`insert into written (text) values ('late')`,
-      () => tx.listen("late", () => {}),
     );
   });
+
+  // PGlite 0.3.0 has no `listen` yet.
+  const listener = lockTransaction({ listen: async () => {} });
+
+  listener.lock();
+  sent.push(() => listener.transaction.listen());
 
   await postgres({ sql }).transaction(async (tx) => {
     sent.push(
@@ -230,16 +236,43 @@ test("over pg, a prepared query of Drizzle is refused after its transaction", as
   expect(await list()).toEqual([["a"]]);
 });
 
-test("a Drizzle on one client of a pool goes on after a transaction", async () => {
+/** What an app puts around its Drizzle, for example to ask for an isolation level. */
+const wrap = <Transaction>(
+  below: DrizzleDatabase<Transaction>,
+): DrizzleDatabase<Transaction> => ({
+  execute: (query) => below.execute(query),
+  transaction: (run) => below.transaction(run),
+});
+
+test("a Drizzle on one client of a pool goes on after a transaction, also behind an object of the app", async () => {
   const client = await pool.connect();
   const own = overPg({ client });
 
-  await drizzle({ db: own }).transaction(async (tx) => {
-    await tx.insert(written).values({ text: "a" });
+  for (const one of [own, wrap(own)]) {
+    await drizzle({ db: one }).transaction(async (tx) => {
+      await tx.insert(written).values({ text: "a" });
+    });
+  }
+
+  expect(await own.select().from(written)).toEqual([
+    { text: "a" },
+    { text: "a" },
+  ]);
+  client.release();
+});
+
+test("a transaction of the app goes on after one of the store in it, also behind an object of the app", async () => {
+  await overPg({ client: pool }).transaction(async (outer) => {
+    for (const one of [outer, wrap(outer)]) {
+      await drizzle({ db: one }).transaction(async (tx) => {
+        await tx.insert(written).values({ text: "in" });
+      });
+    }
+
+    await outer.insert(written).values({ text: "after" });
   });
 
-  expect(await own.select().from(written)).toEqual([{ text: "a" }]);
-  client.release();
+  expect(await list()).toEqual([["in"], ["in"], ["after"]]);
 });
 
 test("over pg, a query of Drizzle that was built in a transaction that was given up saves nothing", async () => {
