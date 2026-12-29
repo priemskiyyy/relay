@@ -63,6 +63,33 @@ export const testDriver = <Transaction>({
     assert.ok((await attackOwnTransaction(getClient())) > 5);
   });
 
+  test("a table of the app is asked through the store, in a transaction and beside it", async () => {
+    const { open } = getClient();
+    const { written } = await createHarness(getClient());
+    const store = open();
+    const insert = "insert into written (text) values ($1) returning text";
+
+    const lost = store.transaction(async (tx) => {
+      await store.query(insert, ["lost"], tx);
+
+      throw new Error("the work failed");
+    });
+
+    await assert.rejects(lost, /the work failed/);
+
+    const kept = await store.transaction((tx) =>
+      store.query(insert, ["kept"], tx),
+    );
+
+    const beside = await store.query(insert, ["beside"], null);
+
+    assert.deepEqual(
+      [kept, beside],
+      [[{ text: "kept" }], [{ text: "beside" }]],
+    );
+    assert.deepEqual(await written(), ["kept", "beside"]);
+  });
+
   test("a job runs again when its work sends a rollback of its own", async () => {
     const { send } = getClient();
     const { store, write, written } = await createHarness(getClient());

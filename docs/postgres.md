@@ -61,6 +61,28 @@ await db.$transaction(async (tx) => {
 
 [PGlite](https://pglite.dev) has `pglite({ db })` from `/pglite`, with the `tx` of `db.transaction`. For any other, write [two functions](another-client.md).
 
+## A table of a library
+
+A library can keep a table of its own beside `jobs`, over each of these clients. It takes your store, which is a `PostgresStore`, and asks through its `query`. With the transaction of somebody else, its rows are saved together with theirs, or not at all:
+
+<!-- examples/guide/src/clients.test.ts -->
+
+```ts
+const createStock = <Transaction>(store: PostgresStore<Transaction>) => ({
+  take: async (item: string, { tx }: { tx: Transaction }) => {
+    const taken = await store.query(
+      "update stock set count = count - 1 where item = $1 and count > 0 returning count",
+      [item],
+      tx,
+    );
+
+    return taken.length > 0;
+  },
+});
+```
+
+`finish((tx) => stock.take("lamp", { tx }))` takes one lamp for a job, however often it is tried. `null` in the place of `tx` asks beside every transaction, and `store.transaction` begins one. Ask only for texts, numbers and booleans, for a date for example with `created::text`. Every client reads these in the same way.
+
 ## A connection that breaks
 
 When PostgreSQL starts again, all connections break. `pg` tells it to whoever has the connection, and else to the pool. When nobody listens there, Node ends the process. With `pg({ pool })` Relay listens itself, also on the connections that you take from this pool. Below Kysely and Drizzle it cannot, so listen on both:

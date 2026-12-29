@@ -1,5 +1,5 @@
-import type { RelayStore } from "@priemskiyyy/relay";
 import type { Driver } from "src/types/Driver";
+import type { PostgresStore } from "src/types/PostgresStore";
 import { addOrders } from "src/utils/internal/addOrders";
 import { changeStopped } from "src/utils/internal/changeStopped";
 import { endJob } from "src/utils/internal/endJob";
@@ -15,10 +15,11 @@ import { toTaken } from "src/utils/internal/toTaken";
 
 export const createStore = <Transaction>(
   driver: Driver<Transaction>,
-): RelayStore<Transaction> => {
+): PostgresStore<Transaction> => {
   const lanes = new LaneFinder(driver);
 
   return {
+    query: driver.query,
     transaction: driver.transaction,
     now: async () => {
       const [row] = await driver.query(

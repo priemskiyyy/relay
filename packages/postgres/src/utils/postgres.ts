@@ -1,5 +1,5 @@
-import type { RelayStore } from "@priemskiyyy/relay";
 import type { Driver } from "src/types/Driver";
+import type { PostgresStore } from "src/types/PostgresStore";
 import type { SqlClient } from "src/types/SqlClient";
 import { createStore } from "src/utils/internal/createStore";
 import { keepAnswer } from "src/utils/internal/keepAnswer";
@@ -18,17 +18,17 @@ type SqlAsk = Pick<SqlClient<never>, "unsafe">;
  */
 export function postgres<Transaction>(options: {
   driver: Driver<Transaction>;
-}): RelayStore<Transaction>;
+}): PostgresStore<Transaction>;
 
 // The last one is the one that TypeScript talks about when a client fits neither.
 export function postgres<Transaction extends SqlAsk>(options: {
   sql: SqlClient<Transaction>;
-}): RelayStore<Transaction>;
+}): PostgresStore<Transaction>;
 
 // Only with `sql` a transaction can ask a question itself, and the overloads say so.
 export function postgres<Transaction extends SqlAsk>(
   options: { sql: SqlClient<Transaction> } | { driver: Driver<Transaction> },
-): RelayStore<Transaction> {
+): PostgresStore<Transaction> {
   if ("driver" in options) {
     return createStore(options.driver);
   }

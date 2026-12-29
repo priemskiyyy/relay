@@ -3,6 +3,8 @@ import type {
   Transaction as PgliteTransaction,
 } from "@electric-sql/pglite";
 import type { RelayStore } from "@priemskiyyy/relay";
+import { memory } from "@priemskiyyy/relay/testing";
+import type { MemoryTransaction } from "@priemskiyyy/relay/testing";
 import type { SQL, TransactionSQL } from "bun";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PgliteDatabase } from "drizzle-orm/pglite";
@@ -11,6 +13,7 @@ import type { Kysely, Transaction as KyselyTransaction } from "kysely";
 import type { Client, Pool, PoolClient } from "pg";
 import type { Sql, TransactionSql } from "postgres";
 import type { Driver } from "src/types/Driver";
+import type { PostgresStore } from "src/types/PostgresStore";
 import { drizzle } from "src/utils/drizzle";
 import { kysely } from "src/utils/kysely";
 import { pg } from "src/utils/pg";
@@ -58,19 +61,25 @@ export const verifyDrivers = ({
   orm,
   driver,
 }: Clients) => {
-  postgres({ sql }) satisfies RelayStore<TransactionSql>;
-  postgres({ sql: bun }) satisfies RelayStore<TransactionSQL>;
-  postgres({ driver }) satisfies RelayStore<{ name: string }>;
-  pg({ pool }) satisfies RelayStore<PoolClient>;
-  pglite({ db }) satisfies RelayStore<PgliteTransaction>;
-  kysely({ db: rows }) satisfies RelayStore<KyselyTransaction<Rows>>;
-  drizzle({ db: orm.pg }) satisfies RelayStore<TransactionOf<NodePgDatabase>>;
-  drizzle({ db: orm.pglite }) satisfies RelayStore<
+  postgres({ sql }) satisfies PostgresStore<TransactionSql>;
+  postgres({ sql: bun }) satisfies PostgresStore<TransactionSQL>;
+  postgres({ driver }) satisfies PostgresStore<{ name: string }>;
+  pg({ pool }) satisfies PostgresStore<PoolClient>;
+  pglite({ db }) satisfies PostgresStore<PgliteTransaction>;
+  kysely({ db: rows }) satisfies PostgresStore<KyselyTransaction<Rows>>;
+  drizzle({ db: orm.pg }) satisfies PostgresStore<
+    TransactionOf<NodePgDatabase>
+  >;
+  drizzle({ db: orm.pglite }) satisfies PostgresStore<
     TransactionOf<PgliteDatabase>
   >;
-  drizzle({ db: orm.postgresjs }) satisfies RelayStore<
+  drizzle({ db: orm.postgresjs }) satisfies PostgresStore<
     TransactionOf<PostgresJsDatabase>
   >;
+
+  // A library that keeps a table of its own takes the store for a driver, and Relay takes it as before.
+  pg({ pool }) satisfies Driver<PoolClient>;
+  pg({ pool }) satisfies RelayStore<PoolClient>;
 
   // An order that was given the client itself would be saved outside of every transaction.
   false satisfies StandsFor<Sql, TransactionSql>;
@@ -102,4 +111,16 @@ export const verifyDrivers = ({
 
   // @ts-expect-error either a client or a driver
   postgres({});
+
+  // @ts-expect-error a question says whether it is in a transaction
+  postgres({ sql }).query("select 1", []);
+
+  // @ts-expect-error the client itself is no transaction
+  postgres({ sql }).query("select 1", [], sql);
+
+  // @ts-expect-error a client may read a date in its own way, so nobody can give one
+  postgres({ sql }).query("select $1", [new Date()], null);
+
+  // @ts-expect-error the store in memory has no tables
+  memory() satisfies PostgresStore<MemoryTransaction>;
 };
