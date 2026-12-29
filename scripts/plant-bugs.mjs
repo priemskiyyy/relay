@@ -20,6 +20,16 @@ import { workspace } from "./packages.mjs";
 
 const WORKERS = 3;
 
+// Which test noticed a bug the last time. It is only asked first, and has to notice it again. When it does not, all tests of its file run as if nobody were named, which takes many times as long. The CI only reads it. Whoever writes it looks that it names no test with a random seed, because such a test may not notice the bug again.
+const MEMORY = path.join(workspace, "scripts/noticed.json");
+
+const readList = (file) =>
+  existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+
+/** What one part writes for the first process, because all of them share the list. */
+const findNotes = (run, part) =>
+  path.join(workspace, ".artifacts", `noticed-${run}-${part}.json`);
+
 // For a test that hangs. The slowest group takes up to 148 seconds on a slow runner of GitHub, and a test that failed may add its own 30 and the 60 of a hook.
 const LIMIT_IN_SECONDS = 300;
 
@@ -82,6 +92,36 @@ if (mode !== "--part") {
         }),
     ),
   );
+
+  const before = readList(MEMORY);
+  const after = { ...before };
+
+  for (const part of parts.keys()) {
+    const notes = findNotes(process.pid, part);
+
+    Object.assign(after, readList(notes));
+    rmSync(notes, { force: true });
+  }
+
+  const old = wanted.filter(({ name }) => after[name] !== before[name]);
+
+  if (old.length > 0) {
+    console.log(
+      `scripts/noticed.json is old for ${old.length} of them, so their tests ran in full. \`pnpm test:bugs\` writes it again, but never where CI is set.`,
+    );
+  }
+
+  if (process.env.CI === undefined) {
+    // In the order of the bugs, and without those that are gone.
+    const list = BUGS.flatMap(({ name }) =>
+      after[name] === undefined ? [] : [[name, after[name]]],
+    );
+
+    writeFileSync(
+      MEMORY,
+      `${JSON.stringify(Object.fromEntries(list), null, 2)}\n`,
+    );
+  }
 
   if (codes.some((code) => code !== 0)) {
     console.error("Some bugs were not noticed.");
@@ -151,11 +191,11 @@ const findTests = ({ file, tests }) => {
   return TESTS.postgres;
 };
 
-/** The tests of this file, and the first one that failed. */
-const runTests = (bug, words = []) => {
+/** The tests of this file or those that you say, and the first one that failed. */
+const runTests = (tests, words = []) => {
   const { status, error, ...printed } = spawnSync(
     "node_modules/.bin/vitest",
-    ["run", "--reporter=default", ...words, ...findTests(bug)],
+    ["run", "--reporter=default", ...words, ...tests],
     {
       cwd: copy,
       encoding: "utf8",
@@ -174,7 +214,12 @@ const runTests = (bug, words = []) => {
 
   // Only a test that ran and failed has noticed something. A server that is away or a file that does not load has not.
   if (failed !== undefined && /^\s*Tests\s.*\d failed/m.test(stdout)) {
-    return { kind: "FAILED", by: failed.trim().slice(0, 150) };
+    // Vitest says the file only here, and not where it says `×`. A group whose end failed stands before the tests, and cannot be asked again.
+    const [, test] =
+      /Failed Tests[^]*?^ FAIL +(?:\|[^|]+\| )?(\S.* > .*)$/m.exec(stderr) ??
+      [];
+
+    return { kind: "FAILED", by: test ?? failed.trim().slice(0, 150), test };
   }
 
   if (status === 0 && /^\s*Tests\s.*\d passed/m.test(stdout)) {
@@ -198,20 +243,60 @@ const runTests = (bug, words = []) => {
 
 /** Stops at the first test that fails. Now and then Vitest stops before that one has said its name, and its summary knows only those that passed. So a whole run has the last word. */
 const runUntilFailure = (bug) => {
-  const answer = runTests(bug, ["--bail=1"]);
+  const answer = runTests(findTests(bug), ["--bail=1"]);
 
   if (answer.kind === "FAILED") {
     return answer;
   }
 
-  return runTests(bug);
+  return runTests(findTests(bug));
+};
+
+/** Asks only the test of this name. */
+const runTest = (test) => {
+  const [file, ...names] = test.split(" > ");
+
+  const words = names.map((name) =>
+    name.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&"),
+  );
+
+  // Vitest joins a group and its tests with a space, and a name may have a ">" of its own.
+  return runTests([file], ["--testNamePattern", `^${words.join(" (?:> )?")}$`]);
+};
+
+const noticed = readList(MEMORY);
+
+/** All tests passed before the first bug was planted. So when the one that is named fails now, it is because of the bug, and once is enough. */
+const findWhoNotices = (bug) => {
+  const test = noticed[bug.name];
+
+  if (test === undefined) {
+    console.log(
+      `NEW     ${bug.name}\n          no test is named for it, so all its tests run`,
+    );
+
+    return runUntilFailure(bug);
+  }
+
+  const answer = runTest(test);
+
+  if (answer.kind === "FAILED") {
+    return answer;
+  }
+
+  console.log(
+    `OLD     ${bug.name}\n          not noticed by ${test}, so all its tests run`,
+  );
+
+  return runUntilFailure(bug);
 };
 
 const missed = [];
+const notes = {};
 
 // Without a bug they have to pass, or a failure says nothing about the bug.
 for (const tests of new Set(mine.map(findTests))) {
-  const answer = runTests(mine.find((bug) => findTests(bug) === tests));
+  const answer = runTests(tests);
 
   if (answer.kind !== "PASSED") {
     console.error(
@@ -244,12 +329,17 @@ for (const bug of mine) {
     source.replace(find, () => plant),
   );
 
-  const answer = runUntilFailure(bug);
+  const answer = findWhoNotices(bug);
 
   writeFileSync(target, source);
 
   if (answer.kind === "FAILED") {
     console.log(`noticed ${name}\n          by ${answer.by}`);
+
+    if (answer.test !== undefined) {
+      notes[name] = answer.test;
+    }
+
     continue;
   }
 
@@ -264,6 +354,7 @@ for (const bug of mine) {
 }
 
 rmSync(copy, { recursive: true, force: true });
+writeFileSync(findNotes(run, part), JSON.stringify(notes));
 
 if (missed.length > 0) {
   console.error(missed.join("\n"));
