@@ -1,6 +1,7 @@
 import type { Driver } from "src/types/Driver";
 import type { PostgresStore } from "src/types/PostgresStore";
 import type { SqlClient } from "src/types/SqlClient";
+import { assertClient } from "src/utils/internal/assertClient";
 import { createStore } from "src/utils/internal/createStore";
 import { keepAnswer } from "src/utils/internal/keepAnswer";
 
@@ -37,7 +38,11 @@ export function postgres<Transaction extends SqlAsk>(
 
   return createStore({
     query: async (text, values, transaction) => {
-      const rows = await (transaction ?? sql).unsafe(text, values);
+      const client = transaction ?? sql;
+
+      assertClient(client, "unsafe");
+
+      const rows = await client.unsafe(text, values);
 
       return Array.from(rows, (row) => ({ ...row }));
     },

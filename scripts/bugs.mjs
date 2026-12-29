@@ -939,14 +939,20 @@ export const BUGS = [
   {
     name: "with Prisma, an order is written beside its transaction",
     file: client("prisma"),
-    find: "(transaction ?? db).$queryRawUnsafe",
-    plant: "db.$queryRawUnsafe",
+    find: "transaction ?? db;",
+    plant: "db;",
   },
   {
     name: "a question of a library is asked beside the transaction that it was given",
     file: sql("createStore"),
     find: "query: driver.query,",
     plant: "query: (text, values) => driver.query(text, values, null),",
+  },
+  {
+    name: "nobody hears that a transaction is one of another client",
+    file: sql("assertClient"),
+    find: 'typeof Reflect.get(client, method) === "function"',
+    plant: "method !== null",
   },
   {
     name: "the plugins of an app read the answers of Relay",
