@@ -214,10 +214,9 @@ const runTests = (tests, words = []) => {
 
   // Only a test that ran and failed has noticed something. A server that is away or a file that does not load has not.
   if (failed !== undefined && /^\s*Tests\s.*\d failed/m.test(stdout)) {
-    // Vitest says the file only here, and not where it says `×`. A group whose end failed stands before the tests, and cannot be asked again.
+    // Vitest says the file only here, and not where it says `×`. The name of its project stands before it, between bars only when there are no colours. A group whose end failed stands before the tests, and cannot be asked again.
     const [, test] =
-      /Failed Tests[^]*?^ FAIL +(?:\|[^|]+\| )?(\S.* > .*)$/m.exec(stderr) ??
-      [];
+      /Failed Tests[^]*?^ FAIL .*?(\S+\.test\.ts > .*)$/m.exec(stderr) ?? [];
 
     return { kind: "FAILED", by: test ?? failed.trim().slice(0, 150), test };
   }
