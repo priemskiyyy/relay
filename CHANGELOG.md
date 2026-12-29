@@ -1,5 +1,7 @@
 # Changelog
 
+Dock has [a repository of its own](https://github.com/priemskiyyy/dock) now, and [its changelog](https://github.com/priemskiyyy/dock/blob/main/CHANGELOG.md) goes on there.
+
 ## @priemskiyyy/relay-postgres 0.1.1 - 2026-12-30
 
 - Every store is a `PostgresStore` now. Its `query` asks your database in the transaction that it is given, or beside every one with `null`, so a library can keep [a table of its own](docs/postgres.md#a-table-of-a-library) over every client that Relay knows.
@@ -11,20 +13,16 @@
 - With `pg`, `tx.release()` throws inside of a transaction. It gave the connection to somebody else in the middle of it.
 - A `driver` of your own may be a class.
 
-## @priemskiyyy/relay 0.1.1 - Unreleased
+## @priemskiyyy/relay 0.1.1 - 2026-12-30
 
 - Times and durations are read by [Noon](https://github.com/priemskiyyy/noon). It is bundled, so there is still nothing else to install.
 - When the clocks go forward and skip the time of an `every`, its run comes right after they did. `every("day", { at: "02:30", zone: "Europe/Berlin" })` runs at 03:00 in that night, and not at 03:30. While machines with 0.1.0 are there in such a night too, both may be done. All other runs come when they did before.
 - A part of a millisecond is rounded: `"2.01s"` is 2010 milliseconds, and not 2009.9999999999998.
 
-## @priemskiyyy/relay-cli 0.2.0 - Unreleased
+## @priemskiyyy/relay-cli 0.2.0 - 2026-12-30
 
 - `relay hooks` is gone. It is the command `dock` now, in the package `@priemskiyyy/dock-cli`. To change over, install that and write `dock` instead of `relay hooks`: `relay hooks send` is `dock send`, and the same with `storm`, `learn`, `check` and `again`. The options, the answers and the `relay.config.ts` stay as they are. Whoever still types `relay hooks` is told so.
 - `relay why`, `replay`, `dismiss` and `doctor` find webhooks as before, because they are jobs. When `why` finds nothing in a part, it no longer says how the keys of Dock look. It points to the docs of the part.
-
-## @priemskiyyy/dock - Unreleased
-
-- It is in <https://github.com/priemskiyyy/dock> now, and so is its changelog. Its name on npm and what it does stay the same.
 
 ## @priemskiyyy/relay 0.1.0 - 2026-12-28
 
