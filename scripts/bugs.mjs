@@ -1001,6 +1001,20 @@ export const BUGS = [
     plant: "driver.transaction,",
   },
   {
+    name: "with Drizzle, a `$5` in a quoted text disappears",
+    file: sql("toDrizzle"),
+    find: "if (place in values) {",
+    plant: "if (number !== undefined) {",
+    tests: "clients",
+  },
+  {
+    name: "with pg, nobody hears that a text has several statements",
+    file: sql("askPg"),
+    find: "if (Array.isArray(answer)) {",
+    plant: 'if (text === "") {',
+    tests: "clients",
+  },
+  {
     name: "nobody hears that a transaction is one of another client",
     file: sql("assertClient"),
     find: 'typeof Reflect.get(client, method) === "function"',

@@ -118,6 +118,28 @@ export const testDriver = <Transaction>({
     assert.deepEqual(await written(), ["saved"]);
   });
 
+  test("a `$5` in a quoted text stays when there is no fifth value", async () => {
+    assert.deepEqual(
+      await getClient()
+        .open()
+        .query("select 'costs $5' as label, $1::text as value", ["v"], null),
+      [{ label: "costs $5", value: "v" }],
+    );
+  });
+
+  test("a big number that is cast is read as it is with every client", async () => {
+    assert.deepEqual(
+      await getClient()
+        .open()
+        .query(
+          "select count(*)::int as count, sum(big)::float8 as sum, max(big)::text as max from (values (5000000000::bigint), (1)) as numbers (big)",
+          [],
+          null,
+        ),
+      [{ count: 2, sum: 5_000_000_001, max: "5000000000" }],
+    );
+  });
+
   test("a job runs again when its work sends a rollback of its own", async () => {
     const { send } = getClient();
     const { store, write, written } = await createHarness(getClient());

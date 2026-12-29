@@ -8,7 +8,13 @@ export const askPg = async (
 ) => {
   assertClient(client, "query");
 
-  const { rows } = await client.query(text, values);
+  const answer = await client.query(text, values);
 
-  return rows.map((row) => ({ ...row }));
+  if (Array.isArray(answer)) {
+    throw new Error(
+      "This text has several statements, and all of them have run. Ask one at a time, so that each has its answer.",
+    );
+  }
+
+  return answer.rows.map((row) => ({ ...row }));
 };
