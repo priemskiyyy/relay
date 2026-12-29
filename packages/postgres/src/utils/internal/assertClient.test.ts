@@ -1,7 +1,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as openDrizzle } from "drizzle-orm/pglite";
-import { Kysely, PGliteDialect } from "kysely";
+import { Kysely, PostgresDialect } from "kysely";
 import type { Transaction } from "kysely";
+import { Pool } from "pg";
 import postgresjs from "postgres";
 import type { PostgresStore } from "src/types/PostgresStore";
 import { drizzle } from "src/utils/drizzle";
@@ -31,7 +32,7 @@ const stores = {
     askWith<Transaction<object>>(
       kysely({
         db: new Kysely<object>({
-          dialect: new PGliteDialect({ pglite: lite }),
+          dialect: new PostgresDialect({ pool: new Pool() }),
         }),
       }),
     ),
