@@ -112,7 +112,13 @@ const unshipped = ["**/*.test.ts", "**/*.contracts.ts", "**/*.fixture.ts"];
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/generated/**", ".artifacts/**"],
+    ignores: [
+      "**/dist/**",
+      "**/generated/**",
+      ".artifacts/**",
+      // One comment that says where the file is now, and no tsconfig beside it.
+      "examples/webhooks/src/redeliver.ts",
+    ],
   },
   { linterOptions: { noInlineConfig: true } },
   eslint.configs.recommended,
