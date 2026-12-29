@@ -160,6 +160,8 @@ const runTests = (bug, words = []) => {
       cwd: copy,
       encoding: "utf8",
       timeout: LIMIT_IN_SECONDS * 1_000,
+      // A bug that breaks thousands of tests prints 11 MB, and Node ends a program after one.
+      maxBuffer: 64 * 1024 * 1024,
       env: { ...process.env, PBT_FAILURE_DIR: path.join(copy, "failures") },
     },
   );
