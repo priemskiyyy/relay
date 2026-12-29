@@ -1,5 +1,6 @@
 import type { Kysely, Transaction } from "kysely";
 import { CompiledQuery } from "kysely";
+import { assertClient } from "src/utils/internal/assertClient";
 import { assertUsable } from "src/utils/internal/assertUsable";
 import { createStore } from "src/utils/internal/createStore";
 
@@ -14,8 +15,12 @@ import { createStore } from "src/utils/internal/createStore";
 export const kysely = <Database>({ db }: { db: Kysely<Database> }) =>
   createStore<Transaction<Database>>({
     query: async (text, values, transaction) => {
+      const client = transaction ?? db;
+
+      assertClient(client, "executeQuery");
+
       // A plugin of the app may give the columns other names, or read a text as JSON.
-      const { rows } = await (transaction ?? db)
+      const { rows } = await client
         .withoutPlugins()
         .executeQuery<object>(CompiledQuery.raw(text, values));
 

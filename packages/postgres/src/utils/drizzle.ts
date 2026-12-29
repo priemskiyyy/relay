@@ -1,4 +1,5 @@
 import type { DrizzleDatabase } from "src/types/DrizzleDatabase";
+import { assertClient } from "src/utils/internal/assertClient";
 import { assertUsable } from "src/utils/internal/assertUsable";
 import { closeConnection } from "src/utils/internal/closeConnection";
 import { createStore } from "src/utils/internal/createStore";
@@ -22,7 +23,11 @@ export const drizzle = <Transaction extends DrizzleAsk>({
 }) =>
   createStore<Transaction>({
     query: async (text, values, transaction) => {
-      const answer = await (transaction ?? db).execute(toDrizzle(text, values));
+      const client = transaction ?? db;
+
+      assertClient(client, "execute");
+
+      const answer = await client.execute(toDrizzle(text, values));
       const rows = Array.isArray(answer) ? answer : answer.rows;
 
       return rows.map((row) => ({ ...row }));

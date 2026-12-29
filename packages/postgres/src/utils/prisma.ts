@@ -1,6 +1,7 @@
 import type { PrismaAsk } from "src/types/internal/PrismaAsk";
 import type { PrismaDatabase } from "src/types/PrismaDatabase";
 import type { PrismaTransaction } from "src/types/PrismaTransaction";
+import { assertClient } from "src/utils/internal/assertClient";
 import { assertUsable } from "src/utils/internal/assertUsable";
 import { createStore } from "src/utils/internal/createStore";
 
@@ -26,10 +27,11 @@ export const prisma = <Transaction extends PrismaAsk>({
         );
       }
 
-      const rows = await (transaction ?? db).$queryRawUnsafe<object[]>(
-        text,
-        ...values,
-      );
+      const client = transaction ?? db;
+
+      assertClient(client, "$queryRawUnsafe");
+
+      const rows = await client.$queryRawUnsafe<object[]>(text, ...values);
 
       return rows.map((row) => ({ ...row }));
     },
