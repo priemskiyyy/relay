@@ -23,6 +23,15 @@ export const runCommand = async (
   const [name = "", ...args] = given;
   const command = commands.get(name);
 
+  // It was here until 0.2.0, and scripts still have it.
+  if (name === "hooks") {
+    const moved = ["npx", "@priemskiyyy/dock-cli", ...args].join(" ");
+
+    return fail(
+      new CommandError(`"hooks" is a command of its own now: ${moved}`),
+    );
+  }
+
   if (command === undefined) {
     return fail(
       new CommandError(`there is no command "${given.join(" ")}".\n\n${USAGE}`),
