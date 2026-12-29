@@ -1,6 +1,6 @@
-import { pick } from "@priemskiyyy/dock";
 import type { Relay, Tree } from "@priemskiyyy/relay";
 import { CommandError } from "src/utils/internal/CommandError";
+import { readField } from "src/utils/internal/readField";
 
 const isRelay = (
   value: unknown,
@@ -9,7 +9,7 @@ const isRelay = (
 
 /** The relay that a `relay.config` exports. */
 export const readRelay = (config: unknown) => {
-  const relay = pick(config, "relay");
+  const relay = readField(config, "relay");
 
   if (!isRelay(relay)) {
     throw new CommandError(

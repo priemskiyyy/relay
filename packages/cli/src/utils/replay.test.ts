@@ -173,13 +173,13 @@ test("many reasons", async () => {
   ]);
 });
 
-test("a webhook is taken again too", async () => {
+test("a job of a part is taken again too", async () => {
   await sql`truncate jobs`;
-  await sql`insert into jobs (task, key, input, state, reason) values ('webhooks', 'stripe:evt_1', '{"sender":"stripe","id":"evt_1","type":"invoice.paid","at":"2026-01-01T00:00:00Z","data":{"total":20}}', 'STOPPED', 'another shape')`;
+  await sql`insert into jobs (task, key, input, state, reason) values ('inbox', 'post:1', '{"id":"1"}', 'STOPPED', 'another shape')`;
 
-  expect(await type(["replay", "webhooks", "--yes"])).toEqual([
+  expect(await type(["replay", "inbox", "--yes"])).toEqual([
     "1 failed for good:",
-    "  1  another shape (first: stripe:evt_1)",
+    "  1  another shape (first: post:1)",
     "1 waiting again.",
     "ends with 0",
   ]);

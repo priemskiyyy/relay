@@ -210,35 +210,17 @@ test("the key of one is the id of another", async () => {
   ]);
 });
 
-test("a webhook is found by its sender and its id, and a look by whom it is about", async () => {
-  const file = '{"id":"cus_1","total":20}';
-  const to = ["--to", "http://localhost:3000"];
-
-  for (const event of ["invoice.paid", "customer.created"]) {
-    await type(
-      ["hooks", "send", "stripe", event, "-", "--id", `evt_${event}`, ...to],
-      { file },
-    );
-  }
-
+test("the jobs of a part are found by the keys that it gives them", async () => {
+  await relay.jobs.inbox.receive("1");
   await sql`update jobs set run_at = now() - interval '61 seconds'`;
 
-  const nobody =
-    "  was due 1 minute ago, and none of its kind is running. Does a machine do `webhooks`?";
-
-  expect(await type(["why", "webhooks", "stripe:evt_invoice.paid"])).toEqual([
-    "webhooks #1, key stripe:evt_invoice.paid",
-    nobody,
-    "ends with 0",
-  ]);
-
-  expect(
-    await type(["why", "webhooks.follow", "stripe.customer:cus_1"]),
-  ).toEqual([
-    "webhooks.follow #2, key stripe.customer:cus_1",
-    nobody,
-    "ends with 0",
-  ]);
+  for (const [index, name] of ["inbox", "inbox.sort"].entries()) {
+    expect(await type(["why", name, "post:1"])).toEqual([
+      `${name} #${index + 1}, key post:1`,
+      "  was due 1 minute ago, and none of its kind is running. Does a machine do `inbox`?",
+      "ends with 0",
+    ]);
+  }
 });
 
 test("nothing is there, or the name is wrong", async () => {
@@ -272,11 +254,9 @@ test("nothing is there, or the name is wrong", async () => {
       "  mails.welcome",
       "  mails.digest",
       "  photos.resize",
-      "  webhooks",
-      "  webhooks.follow",
-      "  webhooks.everyone",
-      "  webhooks.again",
-      "  webhooks.missed",
+      "  inbox",
+      "  inbox.sort",
+      "  inbox.again",
     ].join("\n"),
     "ends with 2",
   ]);

@@ -1,9 +1,9 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { pick } from "@priemskiyyy/dock";
 import type { Alias } from "src/types/internal/Alias";
 import { CommandError } from "src/utils/internal/CommandError";
 import { isObject } from "src/utils/internal/isObject";
+import { readField } from "src/utils/internal/readField";
 import { toMessage } from "src/utils/internal/toMessage";
 
 /** A text, or a comment. Only the text stays. */
@@ -64,11 +64,12 @@ const readFrom = (name: string, home: string): Alias[] => {
   }
 
   const json = parse(file);
-  const paths = pick(json, "compilerOptions", "paths");
+  const options = readField(json, "compilerOptions");
+  const paths = readField(options, "paths");
   const folder = path.dirname(file);
 
   if (isObject(paths)) {
-    const [base = "."] = toList(pick(json, "compilerOptions", "baseUrl"));
+    const [base = "."] = toList(readField(options, "baseUrl"));
 
     const toPath = (from: string, target: string) =>
       path.resolve(
@@ -79,7 +80,7 @@ const readFrom = (name: string, home: string): Alias[] => {
     return toAliases(paths, (target) => toPath(toPath(folder, base), target));
   }
 
-  const inherited = toList(pick(json, "extends")).map((parent) => {
+  const inherited = toList(readField(json, "extends")).map((parent) => {
     // A tsconfig out of a package knows nothing about the folders of this app.
     if (!parent.startsWith(".")) {
       return [];

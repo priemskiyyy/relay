@@ -2,6 +2,7 @@ import { Relay } from "@priemskiyyy/relay";
 import { memory } from "@priemskiyyy/relay/testing";
 import { runCli } from "src/utils/runCli";
 import { expect, test } from "vitest";
+import { z } from "zod";
 
 const type = async (words: string[], load: () => Promise<unknown>) => {
   const said: string[] = [];
@@ -16,9 +17,6 @@ const type = async (words: string[], load: () => Promise<unknown>) => {
     },
     question: null,
     load,
-    read: async () => "",
-    lookup: async () => [],
-    fetch,
   });
 
   return { code, said: said.join("\n"), complained: complained.join("\n") };
@@ -33,7 +31,7 @@ test("without a word, and with --help, it says what there is", async () => {
   for (const words of [[], ["--help"], ["doctor", "--help"]]) {
     const { code, said, complained } = await type(words, load);
 
-    expect(said).toContain("relay hooks send <sender>");
+    expect(said).toContain("relay why <job> <key or id>");
     expect([code, complained]).toEqual([0, ""]);
   }
 
@@ -43,6 +41,35 @@ test("without a word, and with --help, it says what there is", async () => {
     /^relay: there is no command "docter"\.\n{2}relay doctor/,
   );
   expect(code).toBe(2);
+});
+
+test("a program reads what there is, and what could not run", async () => {
+  const load = async () => ({});
+
+  for (const words of [["--json"], ["doctor", "--help", "--json"]]) {
+    const { code, said } = await type(words, load);
+
+    const { ok, commands, next } = z
+      .looseObject({ commands: z.array(z.object({ usage: z.string() })) })
+      .parse(JSON.parse(said));
+
+    expect([code, ok, next]).toEqual([0, true, []]);
+    expect(commands.map(({ usage }) => usage.split(" ")[1])).toEqual([
+      "doctor",
+      "why",
+      "replay",
+      "dismiss",
+    ]);
+  }
+
+  const { code, said } = await type(["hooks", "send", "--json"], load);
+
+  const unknown: unknown = expect.stringMatching(
+    /^there is no command "hooks send"\./,
+  );
+
+  expect(code).toBe(2);
+  expect(JSON.parse(said)).toMatchObject({ ok: false, error: unknown });
 });
 
 test("a config that exports no relay", async () => {

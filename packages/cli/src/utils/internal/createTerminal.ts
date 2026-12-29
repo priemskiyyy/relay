@@ -1,9 +1,7 @@
-import { lookup } from "node:dns/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import nodeModule from "node:module";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
-import { text } from "node:stream/consumers";
 import { pathToFileURL } from "node:url";
 import type { Terminal } from "src/types/internal/Terminal";
 import { adviseLoading } from "src/utils/internal/adviseLoading";
@@ -67,32 +65,4 @@ export const createTerminal = (
   },
   question: process.stdin.isTTY ? ask : null,
   load: () => load(folder),
-  read: async (file) => {
-    if (file !== "-") {
-      return readFileSync(path.resolve(folder, file), "utf8");
-    }
-
-    if (process.stdin.isTTY) {
-      throw new CommandError("nothing comes in.", {
-        next: ["Name a file, or send something in with `|`"],
-      });
-    }
-
-    return text(process.stdin);
-  },
-  lookup: async (name) => {
-    try {
-      const found = await lookup(name, { all: true });
-
-      return found.map(({ address }) => address);
-    } catch {
-      return [];
-    }
-  },
-  fetch: (url, init) => {
-    // A proxy is another machine, and would read what is signed. `fetch` of Bun asks for one, and so does Node when it is told to.
-    Object.assign(process.env, { NO_PROXY: "*", no_proxy: "*" });
-
-    return fetch(url, init);
-  },
 });

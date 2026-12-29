@@ -15,19 +15,12 @@ const fail = ({ message, next, data }: CommandError): Outcome => ({
   },
 });
 
-/** The commands about webhooks have two words, and all others have one. */
-const split = (given: string[]) => {
-  const words = given[0] === "hooks" ? 2 : 1;
-
-  return { name: given.slice(0, words).join(" "), args: given.slice(words) };
-};
-
 /** Does what was typed, and never throws. */
 export const runCommand = async (
   given: string[],
   terminal: Terminal,
 ): Promise<Outcome> => {
-  const { name, args } = split(given);
+  const [name = "", ...args] = given;
   const command = commands.get(name);
 
   if (command === undefined) {

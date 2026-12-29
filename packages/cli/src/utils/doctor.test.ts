@@ -168,7 +168,7 @@ test("a schedule without a plan", async () => {
     TABLE,
     "ok     0 waiting, 0 of them due, 0 running",
     "LATE   mails.digest: no next run is planned. Does a machine do `mails`?",
-    "LATE   webhooks.again: no next run is planned. Does a machine do `webhooks`?",
+    "LATE   inbox.again: no next run is planned. Does a machine do `inbox`?",
     "ends with 1",
   ]);
 });
@@ -200,13 +200,13 @@ test("a job that nobody knows", async () => {
 });
 
 test("the jobs of a part whose name has changed", async () => {
-  await sql`insert into jobs (task, input, run_at) values ('hooks.follow', '{}', now() + interval '1 hour'), ('hooks.missed', '{}', now() + interval '1 hour')`;
+  await sql`insert into jobs (task, input, run_at) values ('post.sort', '{}', now() + interval '1 hour'), ('post.again', '{}', now() + interval '1 hour')`;
 
   expect(await examine()).toEqual([
     TABLE,
     "ok     4 waiting, 0 of them due, 0 running",
-    'ORPHAN hooks.follow: 1 waiting, 0 running, 0 failed, and no job has this name. If `webhooks` was called `hooks` before, write `was: ["hooks"]` in its options, and that is for all its jobs. Was it removed? Delete its rows',
-    'ORPHAN hooks.missed: 1 waiting, 0 running, 0 failed, and no job has this name. If `webhooks` was called `hooks` before, write `was: ["hooks"]` in its options, and that is for all its jobs. Was it removed? Delete its rows',
+    'ORPHAN post.again: 1 waiting, 0 running, 0 failed, and no job has this name. If `inbox` was called `post` before, write `was: ["post"]` in its options, and that is for all its jobs. Was it removed? Delete its rows',
+    'ORPHAN post.sort: 1 waiting, 0 running, 0 failed, and no job has this name. If `inbox` was called `post` before, write `was: ["post"]` in its options, and that is for all its jobs. Was it removed? Delete its rows',
     "ends with 1",
   ]);
 });
@@ -214,11 +214,11 @@ test("the jobs of a part whose name has changed", async () => {
 test("what `forget` would remove, and nothing else", async () => {
   await mails.note.many([{ to: "ada" }, { to: "bob" }], none);
   await mails.letter({ to: "ada" }, none);
-  await relay.jobs.webhooks.stripe(new Request("https://a.test"));
+  await relay.jobs.inbox.receive("a");
   await work(async () => {});
   await sql`update jobs set ended_at = now() - interval '31 days'`;
   // Its time as a duplicate is not over yet.
-  await sql`insert into jobs (task, key, until, input, state, ended_at) values ('webhooks', 'a', '3000000000', '{}', 'DONE', now() - interval '31 days')`;
+  await sql`insert into jobs (task, key, until, input, state, ended_at) values ('inbox', 'a', '3000000000', '{}', 'DONE', now() - interval '31 days')`;
 
   expect(await examine()).toEqual([
     TABLE,
@@ -385,7 +385,7 @@ test("a table of before, whose ids were numbers", async () => {
     "TABLE  the column `id` is `bigint` and not `uuid`, so no order can be written. It is `uuid` in `schema`.",
     "ok     0 waiting, 0 of them due, 0 running",
     "LATE   mails.digest: no next run is planned. Does a machine do `mails`?",
-    "LATE   webhooks.again: no next run is planned. Does a machine do `webhooks`?",
+    "LATE   inbox.again: no next run is planned. Does a machine do `inbox`?",
     "ends with 1",
   ]);
 });

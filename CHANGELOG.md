@@ -11,6 +11,11 @@
 - With `pg`, `tx.release()` throws inside of a transaction. It gave the connection to somebody else in the middle of it.
 - A `driver` of your own may be a class.
 
+## @priemskiyyy/relay-cli 0.2.0 - Unreleased
+
+- `relay hooks` is gone. It is the command `dock` now, in the package `@priemskiyyy/dock-cli`. To change over, install that and write `dock` instead of `relay hooks`: `relay hooks send` is `dock send`, and the same with `storm`, `learn`, `check` and `again`. The options, the answers and the `relay.config.ts` stay as they are.
+- `relay why`, `replay`, `dismiss` and `doctor` find webhooks as before, because they are jobs. When `why` finds nothing in a part, it no longer says how the keys of Dock look. It points to the docs of the part.
+
 ## @priemskiyyy/relay 0.1.0 - 2026-12-28
 
 - First release.

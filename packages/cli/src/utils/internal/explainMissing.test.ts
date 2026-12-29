@@ -17,8 +17,8 @@ test("why a key finds nothing depends on when it is free again", async () => {
       "it is over: its key is free then, and only its id finds it.",
     ],
     [
-      "webhooks",
-      "its key is free again: only its id finds it then. The key of a webhook begins with its sender: `stripe:evt_1`, and `stripe.customer:cus_1` for one whom you follow.",
+      "inbox",
+      "its key is free again: only its id finds it then. `inbox` gives its jobs their keys itself, and its docs say how they look.",
     ],
   ] satisfies [string, string][]) {
     expect(await type(["why", name, "x"])).toEqual([

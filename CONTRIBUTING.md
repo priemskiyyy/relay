@@ -10,7 +10,7 @@ Use a Node version of `engines` in `package.json` and the pnpm version named the
 - `packages/postgres`: the store in PostgreSQL, and a driver for each client.
 - `packages/effect`: calls and handlers of the core as effects. It decides nothing about jobs.
 - `packages/dock`: webhooks as a part of Relay. It knows how senders sign, and nothing about stores. `src/senders/` has one file for each sender, and `src/types/names/` what they call their events. `node scripts/write-names.mjs` writes these names again from the packages of the senders.
-- `packages/cli`: the command `relay`. It asks PostgreSQL through `~ask` of the store. `src/hooks/` has one file for each command that is about webhooks.
+- `packages/cli`: the command `relay`. It asks PostgreSQL through `~ask` of the store.
 - `examples/shop`: a small app that uses all of Relay, tested in a world of fakes and with a real PostgreSQL.
 - `examples/prisma`: an app with Prisma, over whose client all laws of a store run. Prisma generated that client, and `node proofs/prisma.mjs --update` writes it again.
 - `docs/`, and the READMEs: every sample stands word for word in a file of `examples` that a test runs. `examples/webhooks` is the app for Dock, and `examples/guide` has what these two do not need.
