@@ -19,8 +19,10 @@ export const createStore = <Transaction>(
   const lanes = new LaneFinder(driver);
 
   return {
-    query: driver.query,
-    transaction: driver.transaction,
+    // A driver may be a class, and its methods need their `this`.
+    query: (text, values, transaction) =>
+      driver.query(text, values, transaction),
+    transaction: (run) => driver.transaction(run),
     now: async () => {
       const [row] = await driver.query(
         "select floor(extract(epoch from now()) * 1000)::float8 as now",
