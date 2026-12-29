@@ -181,9 +181,15 @@ const runTests = (bug, words = []) => {
     return { kind: "PASSED" };
   }
 
-  const said = error?.message ?? `${stdout}\n${stderr}`.trim().slice(-600);
+  // When the time is over, the files that are done stand here, and the one that hangs is missing.
+  if (error !== undefined) {
+    return {
+      kind: "BROKEN",
+      said: `${error.message}\n${stdout.slice(-2_000)}`,
+    };
+  }
 
-  return { kind: "BROKEN", said };
+  return { kind: "BROKEN", said: `${stdout}\n${stderr}`.trim().slice(-600) };
 };
 
 /** Stops at the first test that fails. Now and then Vitest stops before that one has said its name, and its summary knows only those that passed. So a whole run has the last word. */
