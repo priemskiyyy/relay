@@ -55,6 +55,48 @@ test("it needs no timer for that, because a test may hold them", async () => {
   vi.useRealTimers();
 });
 
+test("to take one job, the store looks through all of them equally often, however many wait", async () => {
+  const countLooks = async (waiting: number) => {
+    const store = memory();
+
+    const relay = new Relay({
+      store,
+      jobs: {
+        mail: job({
+          input: z.object({ to: z.number() }),
+          lane: { by: ({ to }) => `${to}`, atOnce: 1 },
+        }),
+      },
+    });
+
+    await relay.jobs.mail.many(
+      Array.from({ length: waiting }, (_, to) => ({ to })),
+      { tx: "none" },
+    );
+
+    // Whoever looks through all jobs walks once over a map.
+    const walk = vi.spyOn(Map.prototype, "values");
+
+    const { taken } = await store.take({
+      task: "mail",
+      limit: 1,
+      lease: 1_000,
+      most: 1,
+      perLane: 1,
+    });
+
+    expect(taken).toHaveLength(1);
+
+    const { length } = walk.mock.calls;
+
+    walk.mockRestore();
+
+    return length;
+  };
+
+  expect(await countLooks(50)).toBe(await countLooks(5));
+});
+
 test("thousands of jobs are no reason to wait, because a stress test has as many", async () => {
   const relay = new Relay({
     store: memory(),
