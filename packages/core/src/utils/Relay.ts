@@ -1,5 +1,5 @@
 import type { Calls } from "src/types/Calls";
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { Handlers } from "src/types/Handlers";
 import type { NamedJob } from "src/types/internal/NamedJob";
 import type { RelayStore } from "src/types/RelayStore";

@@ -1,18 +1,15 @@
+import { is } from "@priemskiyyy/noon";
 import { createConfigurationError } from "src/utils/internal/createConfigurationError";
 
-/** The hour and the minute of a time like "09:00". */
-export const readClock = (clock: string) => {
-  const [, hour = "", minute = ""] =
-    /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(clock) ?? [];
+/** A time like "09:00", also when somebody wrote "9:00". */
+export const readClock = (text: string) => {
+  const clock = /^\d:/.test(text) ? `0${text}` : text;
 
-  if (hour === "") {
+  if (!is.clock(clock)) {
     throw createConfigurationError(
-      `"${clock}" is not a time of day. Write "09:00".`,
+      `"${text}" is not a time of day. Write "09:00".`,
     );
   }
 
-  return {
-    hour: Number.parseInt(hour, 10),
-    minute: Number.parseInt(minute, 10),
-  };
+  return clock;
 };

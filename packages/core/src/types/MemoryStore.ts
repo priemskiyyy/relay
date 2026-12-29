@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { MemoryTransaction } from "src/types/MemoryTransaction";
 import type { RelayStore } from "src/types/RelayStore";
 

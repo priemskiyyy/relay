@@ -69,6 +69,8 @@ const backUp = every("day", { at: "03:00", zone: "UTC", timeout: "1h" });
 
 Exactly one run waits, whatever the number of machines. When no machine was there at the time, that run is done late, and once. The handler is told which run it is, as `{ at }`. `jobs.cleanUp.now()` asks for one more run. A run that fails is tried again like any job, but with less than an hour between two runs only 5 times in half a minute: the next one comes soon. `retry` says it another way.
 
+Where the clocks go forward and skip the time of a run, it comes right after they did. Where they go back and the time comes twice, it is the first of the two.
+
 A deploy that changes the time of a schedule loses no run. While machines of both versions are there, the old time and the new one may both be done. A schedule that gets a new name is done twice in those minutes, when it is one of every minute or less.
 
 ## How to order

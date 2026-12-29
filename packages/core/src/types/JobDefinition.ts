@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { Storable } from "src/types/internal/Storable";
 import type { Lane } from "src/types/Lane";
 import type { Retry } from "src/types/Retry";

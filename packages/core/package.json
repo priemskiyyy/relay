@@ -53,5 +53,8 @@
   "scripts": {
     "build": "tsdown",
     "lint:typescript": "tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit && ../../tools/typescript-7/node_modules/.bin/tsc --noEmit --exactOptionalPropertyTypes false"
+  },
+  "devDependencies": {
+    "@priemskiyyy/noon": "^0.1.0"
   }
 }

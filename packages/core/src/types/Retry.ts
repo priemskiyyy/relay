@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 
 /**
  * How often a job that failed is tried again. The wait starts with `first` and doubles each time up to `longest`. By chance it gets up to a quarter longer, so that jobs that failed together do not all come back together.

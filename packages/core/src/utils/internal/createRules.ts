@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { JobRules } from "src/types/internal/JobRules";
 import type { Retry } from "src/types/Retry";
 import type { ScheduleOptions } from "src/types/ScheduleOptions";

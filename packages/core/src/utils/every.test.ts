@@ -42,12 +42,12 @@ test("a day has its time on the wall, in summer and in winter", () => {
   ]);
 });
 
-test("a run that the clocks move behind midnight is still the next one", () => {
+test("a run that the clocks move to midnight is still the one of the day before", () => {
   const weekly = every("saturday", { at: "23:30", zone: "America/Nuuk" });
 
   // There the clocks skip the last hour of this Saturday, so it is Sunday already.
-  expect(listRuns(weekly, "2026-03-29T01:10:00Z", 2)).toEqual([
-    "2026-03-29T01:30Z",
+  expect(listRuns(weekly, "2026-03-29T00:50:00Z", 2)).toEqual([
+    "2026-03-29T01:00Z",
     "2026-04-05T00:30Z",
   ]);
 });
@@ -62,11 +62,11 @@ test("a weekday comes once a week", () => {
   ]);
 });
 
-test("a time that the clocks skip is done as much later as they skip", () => {
+test("a time that the clocks skip is done right after they do", () => {
   const daily = every("day", { at: "02:30", zone: "Europe/Berlin" });
 
   expect(listRuns(daily, "2026-03-28T12:00:00Z")).toEqual([
-    "2026-03-29T01:30Z",
+    "2026-03-29T01:00Z",
     "2026-03-30T00:30Z",
     "2026-03-31T00:30Z",
   ]);
@@ -111,6 +111,12 @@ test.for([
     expect(Math.max(...gaps)).toBeLessThanOrEqual(25 * HOUR);
   },
 );
+
+test("a time may be written without its zero", () => {
+  const { when } = every("day", { at: "9:00", zone: "UTC" })["~relay"];
+
+  expect(when).toMatchObject({ time: "09:00" });
+});
 
 test("a schedule that cannot work is refused where it is written", () => {
   expect(() => every("0m")).toThrow('every("0m") would never stop');

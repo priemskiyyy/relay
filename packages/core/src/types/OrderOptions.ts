@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 
 /**
  * How to order. `tx` is your transaction, or `"none"`. To forget it would be the most expensive mistake here, so it cannot be forgotten.

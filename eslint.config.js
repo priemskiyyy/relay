@@ -211,7 +211,10 @@ export default tseslint.config(
         ...restrictions,
         reexport,
         oneExport,
-        foreign("^src\\u002F", "The core depends on nothing."),
+        foreign(
+          "^(src\\u002F|@priemskiyyy\\u002Fnoon$)",
+          "The core depends on nothing. Noon is bundled into it.",
+        ),
       ],
     },
   },

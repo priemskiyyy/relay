@@ -1,5 +1,5 @@
 import type { Calls } from "src/types/Calls";
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { Receive } from "src/types/Receive";
 
 /**
