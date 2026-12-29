@@ -85,7 +85,7 @@ const createStock = <Transaction>(store: PostgresStore<Transaction>) => ({
 
 - **Ask only for texts, numbers and booleans, and cast the rest.** A date is `created::text`. `count(*)`, `sum` and every `bigint` or `numeric` need `::int`, `::float8` or `::text`: without it, `count(*)` is the text `"2"` with `pg`, the number `2` with PGlite and `2n` with Prisma 7.
 - **Ask one question per call.** With several statements in one text, each client does something else.
-- **Give a text with a `$1` in it as a value.** Drizzle counts a `$1` inside of quotes, too, when there is a value for it, and PostgreSQL refuses the question then.
+- **Mind `$1` with Drizzle.** It counts a `$1` inside of quotes, too, when there is a value for it, and PostgreSQL refuses the question. So give such a text as a value. It also gives each `$1` a number of its own. So the same `$1` in `select` and in `group by` fails, and `group by 1` works.
 
 ## A connection that breaks
 
@@ -102,9 +102,11 @@ Prisma 6 never gives a connection back that broke in a transaction. When that ha
 
 ## Good to know
 
-- **Wait for each order.** `finish` and `store.transaction` refuse a question that comes after their end, with every client of Relay. In a transaction that you begin yourself, `pg` does not, and neither does Drizzle over it. There, an order that you did not wait for goes on after the end. It is written outside of your transaction, or in that of somebody else. So do not put an order beside something that can fail in one `Promise.all`.
+- **Wait for each order.** `finish` and `store.transaction` refuse a question that comes after their end, with every client of Relay. `pg`, PGlite and Kysely send a question also when you forget the `await`. When such a one comes too late, Node ends the process. One case is left: a Drizzle on a single client of `pg`, and not on a pool, still sends a query that it built before the end. In a transaction that you begin yourself, `pg` and Drizzle over it refuse nothing. There, an order that you did not wait for goes on after the end. It is written outside of your transaction, or in that of somebody else. So do not put an order beside something that can fail in one `Promise.all`.
 - **An error that you catch.** After a question that failed, PostgreSQL saves nothing more of a transaction. When `save` in `finish` catches such an error, `finish` throws, and the job is tried again.
 - **A `rollback` that you call.** With postgres.js 4, PGlite and Drizzle a transaction has one. `finish` throws then, because the job would be done without its rows, and the job is tried again. In a savepoint it takes back only that part. When you send `rollback` as SQL, `finish` does not hear of it. The job is tried again all the same, and `onError` is told. But what you write after it is in no transaction, so it is there twice in the end.
+- **Read a stream of `pg` to its end, or destroy it.** While it is open, `pg` sends no `commit`, and `finish` does not end.
+- **The `tx` of `pg` is a transaction already.** `drizzle({ client: tx })` may ask in it. Its own `transaction` sends a `commit`, and then your rows are saved although your work fails later. `tx.release()` throws, and nothing is saved.
 - **Wait for each savepoint, too.** With postgres.js, Bun and Drizzle, `finish` throws when its `save` is over and a savepoint that it opened is still at work.
 - **The 5 seconds of Prisma.** It ends a transaction that takes longer, and one that finds no free connection for 2 seconds does not begin. A `finish` that this happens to is tried again. `new PrismaClient({ transactionOptions: { timeout, maxWait } })` gives them more, in milliseconds.
 - **The isolation level.** Relay expects `read committed`, which PostgreSQL has by default. When the default of your database or role is a higher one, questions that meet end with the error `could not serialize access`. A transaction of your own may have a higher level: an order in it can end with that error, and you try the transaction again as always. [`relay doctor`](commands.md) looks at that default, but not at the `isolationLevel` in the `transactionOptions` of Prisma. If you have one there, give Relay a client of its own without it: `prisma({ db: another })`. Orders in the transactions of the first one work as before.
