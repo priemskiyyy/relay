@@ -60,6 +60,8 @@ test("a question that comes after its transaction is refused", async () => {
 
   await store.transaction(async (tx) => {
     ended.push(tx);
+
+    return tx;
   });
 
   for (const tx of ended) {

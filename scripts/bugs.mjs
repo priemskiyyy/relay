@@ -855,6 +855,13 @@ export const BUGS = [
     plant: "if (message === name) {",
   },
   {
+    name: "work that gives its transaction back says that it failed",
+    file: sql("lockTransaction"),
+    find: "return undefined;",
+    plant: "return Reflect.get(refusal, name);",
+    tests: "clients",
+  },
+  {
     name: "a callback waits for ever when `query` was taken out of its transaction",
     file: sql("lockTransaction"),
     find: "return refuse(name, values);",
