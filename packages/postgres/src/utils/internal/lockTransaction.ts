@@ -37,6 +37,11 @@ export const lockTransaction = <Transaction extends object>(
   const guard = <Guarded extends object>(guarded: Guarded): Guarded =>
     new Proxy(guarded, {
       get: (target, name): unknown => {
+        // An `await` asks for this when work gives its transaction back.
+        if (state.isOver && name === "then") {
+          return undefined;
+        }
+
         // With Drizzle, `query` is no method, and has a name for each table.
         if (state.isOver) {
           return new Proxy(refusal, {

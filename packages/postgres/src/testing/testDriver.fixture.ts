@@ -118,6 +118,19 @@ export const testDriver = <Transaction>({
     assert.deepEqual(await written(), ["saved"]);
   });
 
+  test("work that gives its transaction back is saved, and says so", async () => {
+    const { written } = await createHarness(getClient());
+    const store = getClient().open();
+
+    await store.transaction(async (tx) => {
+      await store.query("insert into written (text) values ('a')", [], tx);
+
+      return tx;
+    });
+
+    assert.deepEqual(await written(), ["a"]);
+  });
+
   test("a `$5` in a quoted text stays when there is no fifth value", async () => {
     assert.deepEqual(
       await getClient()
