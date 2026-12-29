@@ -245,6 +245,13 @@ test("a callback and a query object hear that they came too late", async () => {
   for (const late of ended) {
     late.query(LATE, (error) => heard.push(error));
 
+    const config = {
+      text: LATE,
+      callback: (error: unknown) => heard.push(error),
+    };
+
+    expect(late.query(config)).toBeUndefined();
+
     const object = new Query(LATE);
 
     // It is given back, and somebody listens to it only then.
@@ -255,7 +262,7 @@ test("a callback and a query object hear that they came too late", async () => {
   await nextTurn();
 
   expect(heard).toMatchObject(
-    ended.flatMap(() => [{ message: OVER }, { message: OVER }]),
+    ended.flatMap(() => Array.from({ length: 3 }, () => ({ message: OVER }))),
   );
   expect(await list()).toEqual([]);
   await pool.end();

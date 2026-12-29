@@ -1,8 +1,11 @@
 import { createRefusal } from "src/utils/internal/createRefusal";
-import { tellOfError } from "src/utils/internal/tellOfError";
+import { refuseQuery } from "src/utils/internal/refuseQuery";
 
 /** What opens a transaction inside of this one, and gives it to a function. */
 const OPENERS = new Set<PropertyKey>(["savepoint", "transaction", "begin"]);
+
+/** What a client sends at once, beside `query`. The rest is a query that is being built, and nothing happens before somebody waits for it. */
+const SENDING = new Set<PropertyKey>([...OPENERS, "exec", "sql", "listen"]);
 
 const OVER =
   "This transaction is over, so nothing can be read or written in it any more.";
@@ -18,23 +21,28 @@ export const lockTransaction = <Transaction extends object>(
   const state = { isOver: false, isRolledBack: false, partsAtWork: 0 };
   const refusal = createRefusal(OVER);
 
-  const refuseQuery = (values: unknown[]) =>
-    tellOfError(values, new Error(OVER)) ?? refusal;
+  /** Whoever forgot a question that is sent at once has to hear of it, and Node says so when a promise is rejected. */
+  const refuse = (name: PropertyKey, values: unknown[]): unknown => {
+    if (name === "query") {
+      return refuseQuery(values, new Error(OVER));
+    }
 
-  // With Drizzle, `query` is no method, and has a name for each table.
-  const lateQuery = new Proxy(refusal, {
-    apply: (_, _self: unknown, values: unknown[]) => refuseQuery(values),
-  });
+    if (SENDING.has(name)) {
+      return Promise.reject(new Error(OVER));
+    }
+
+    return refusal;
+  };
 
   const guard = <Guarded extends object>(guarded: Guarded): Guarded =>
     new Proxy(guarded, {
       get: (target, name): unknown => {
-        if (state.isOver && name === "query") {
-          return lateQuery;
-        }
-
+        // With Drizzle, `query` is no method, and has a name for each table.
         if (state.isOver) {
-          return Reflect.get(refusal, name);
+          return new Proxy(refusal, {
+            apply: (_, _self: unknown, values: unknown[]) =>
+              refuse(name, values),
+          });
         }
 
         const value: unknown = Reflect.get(target, name);
@@ -46,12 +54,8 @@ export const lockTransaction = <Transaction extends object>(
         // A method runs on the transaction itself, because one with private fields refuses anything else.
         return new Proxy(value, {
           apply: (method, _: unknown, values: unknown[]): unknown => {
-            if (state.isOver && name === "query") {
-              return refuseQuery(values);
-            }
-
             if (state.isOver) {
-              return refusal;
+              return refuse(name, values);
             }
 
             if (OPENERS.has(name)) {

@@ -9,6 +9,7 @@ import postgresjs from "postgres";
 import { createDatabase } from "src/testing/createDatabase.fixture";
 import { drizzle } from "src/utils/drizzle";
 import { lockTransaction } from "src/utils/internal/lockTransaction";
+import { pg } from "src/utils/pg";
 import { pglite } from "src/utils/pglite";
 import { postgres } from "src/utils/postgres";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
@@ -26,6 +27,14 @@ const single = postgresjs(url, { max: 1, onnotice: () => {} });
 
 const pool = new Pool({ connectionString: url });
 const lite = new PGlite();
+
+const REFUSED = {
+  status: "rejected",
+  reason: {
+    message:
+      "This transaction is over, so nothing can be read or written in it any more.",
+  },
+};
 
 const list = () => sql`select text from written order by id`.values();
 
@@ -132,17 +141,71 @@ test("nobody asks a transaction anything after its end, nor one inside of it", a
     late.push(() => tx.insert(written).values({ text: "late" }));
   });
 
-  // Nothing is thrown before somebody waits for it. In a timer that would end the process.
-  const answers = late.map((ask) => ask());
+  // Nothing is thrown, because in a timer that would end the process.
+  const answers = await Promise.allSettled(late.map((ask) => ask()));
 
-  for (const answer of answers) {
-    await expect(Promise.resolve(answer)).rejects.toThrow(
-      "This transaction is over",
-    );
-  }
-
+  expect(answers).toMatchObject(late.map(() => REFUSED));
   expect(answers).toHaveLength(7);
   expect(await list()).toEqual([]);
+});
+
+test("Node hears of a late question that a client sends at once, also when nobody waits for it", async () => {
+  const insert = "insert into written (text) values ('late')";
+  const sent: (() => unknown)[] = [];
+  const built: (() => unknown)[] = [];
+
+  await pg({ pool }).transaction(async (tx) => {
+    const { query } = tx;
+
+    sent.push(
+      () => tx.query(insert),
+      () => query(insert),
+    );
+  });
+
+  await pglite({ db: lite }).transaction(async (tx) => {
+    sent.push(
+      () => tx.query(insert),
+      () => tx.exec(insert),
+      () => tx.sql`insert into written (text) values ('late')`,
+      () => tx.listen("late", () => {}),
+    );
+  });
+
+  await postgres({ sql }).transaction(async (tx) => {
+    sent.push(
+      () => tx.savepoint(async () => {}),
+      () => tx`select 1`.execute(),
+      () => tx`select 1`.forEach(() => {}),
+    );
+    built.push(() => tx`select 1`);
+  });
+
+  await drizzle({ db }).transaction(async (tx) => {
+    sent.push(
+      () => tx.transaction(async () => {}),
+      () => tx.insert(written).values({ text: "late" }).execute(),
+    );
+    built.push(
+      () => tx.insert(written).values({ text: "late" }),
+      () => tx.query.written.findMany(),
+      () => tx.execute(insert),
+    );
+  });
+
+  const errors = sent.map((ask) => ask());
+  const questions = built.map((ask) => ask());
+
+  // Only a promise that was rejected ends the process when nobody listens to it.
+  expect(errors.map((error) => error instanceof Promise)).toEqual(
+    sent.map(() => true),
+  );
+  expect(questions.map((question) => question instanceof Promise)).toEqual(
+    built.map(() => false),
+  );
+  expect(await Promise.allSettled([...errors, ...questions])).toMatchObject(
+    [...sent, ...built].map(() => REFUSED),
+  );
 });
 
 test("over pg, a query of Drizzle that was built in a transaction that was given up saves nothing", async () => {
