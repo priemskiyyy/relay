@@ -1,5 +1,4 @@
 import { CLI_BUGS } from "./bugs-cli.mjs";
-import { DOCK_BUGS } from "./bugs-dock.mjs";
 
 const sql = (name) => `packages/postgres/src/utils/internal/${name}.ts`;
 const core = (name) => `packages/core/src/utils/${name}.ts`;
@@ -1976,6 +1975,5 @@ export const BUGS = [
     find: '        ...(tx === "real" && { atOnce: 1 }),\n',
     plant: "",
   },
-  ...DOCK_BUGS,
   ...CLI_BUGS,
 ];

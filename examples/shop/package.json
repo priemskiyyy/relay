@@ -7,7 +7,7 @@
     "lint:typescript": "tsc --noEmit"
   },
   "dependencies": {
-    "@priemskiyyy/dock": "workspace:*",
+    "@priemskiyyy/dock": "^0.1.0",
     "@priemskiyyy/relay": "workspace:*",
     "@priemskiyyy/relay-postgres": "workspace:*",
     "hono": "5.0.5",

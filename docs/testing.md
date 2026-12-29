@@ -24,7 +24,7 @@ test("the invoice goes out once", async () => {
 ```
 
 - `app.jobs` orders in the simulation.
-- `app.receive` sends what a sender would send, when there are [webhooks](webhook-testing.md).
+- `app.receive` sends what a sender would send, when there are [webhooks](https://github.com/priemskiyyy/dock/blob/main/docs/webhook-testing.md).
 - `app.run()` does everything that is due.
 - The clock starts on 1 January 2026, at midnight in UTC. `app.advance("3d")` lets time pass, and does what is due on the way. Chance stands still: a retry comes back exactly when its `retry` says.
 - `app.world` is what your fakes remember.
@@ -33,7 +33,7 @@ test("the invoice goes out once", async () => {
 
 A simulation begins on 1 January 2026, and only `advance` moves its time. `Date.now()` is not part of it. So where your own code reads the clock, let the clock of your test runner begin there too, and move it with `advance`:
 
-<!-- examples/webhooks/src/mails.test.ts -->
+<!-- examples/guide/src/work.test.ts -->
 
 ```ts
 vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T00:00:00Z") });

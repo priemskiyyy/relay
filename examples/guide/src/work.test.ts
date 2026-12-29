@@ -1,8 +1,8 @@
 import { job, Relay } from "@priemskiyyy/relay";
-import { memory } from "@priemskiyyy/relay/testing";
+import { memory, simulate } from "@priemskiyyy/relay/testing";
 import type { Work } from "src/work.fixture";
 import { relay } from "src/work.fixture";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { z } from "zod";
 
 test("too early, and never", async () => {
@@ -88,4 +88,34 @@ test("around every try, and trouble around the jobs", async () => {
   await worker.drain();
   expect(lines).toEqual(["greet, try 1: DONE"]);
   expect(log.error).not.toHaveBeenCalled();
+});
+
+test("your own code reads the clock too", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T00:00:00Z") });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
+  const opening = new Date("2026-01-01T08:00:00Z");
+
+  const { jobs, run, advance, world } = simulate(relay, {
+    world: () => ({ fetched: new Set<string>() }),
+    work: ({ fetched }) => ({
+      fetchStatement: async ({ id }, { later }) => {
+        if (new Date() < opening) {
+          return later("8h");
+        }
+
+        fetched.add(id);
+      },
+    }),
+  });
+
+  await jobs.fetchStatement({ id: "s1" }, { tx: "none" });
+  await run();
+  expect(world.fetched.size).toBe(0);
+
+  vi.setSystemTime(opening);
+  await advance("8h");
+  expect(world.fetched.size).toBe(1);
 });

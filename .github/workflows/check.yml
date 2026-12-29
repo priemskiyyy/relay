@@ -107,26 +107,6 @@ jobs:
       - name: The laws, with the client of Bun
         run: pnpm test:bun
 
-  # Its server signs, comes back and changes its secret by itself.
-  svix:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Setup workspace
-        uses: ./.github/actions/setup
-        with:
-          node-version: "24"
-
-      - name: Build
-        run: pnpm build
-
-      - name: Webhooks of a real sender
-        run: pnpm test:svix
-
   # What only the command of Prisma can say: whether the client of the example is its own, and what its next migration does to the table of Relay.
   prisma:
     runs-on: ubuntu-latest

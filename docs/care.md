@@ -66,7 +66,7 @@ A worker looks for the old names when it starts, and then once a minute. So what
 
 **Stop the old workers before the new ones start**, when a job may never be done twice, or its lane has an `atOnce`. An old worker knows only the old name. While both work, it can do again what is `unique` and done under the new one, and each name has an `atOnce` of its own. The machines that only order may be of both versions.
 
-A [`dock`](webhooks.md) has several jobs, and takes the old name of all of them: `dock(senders, { was: ["hooks"] })`.
+A [`dock`](https://github.com/priemskiyyy/dock/blob/main/docs/webhooks.md) has several jobs, and takes the old name of all of them: `dock(senders, { was: ["hooks"] })`.
 
 Forgot it? `orphans` lists what waits and nobody does. Ask it after each deploy, or let [`relay doctor`](commands.md#what-is-wrong) do it.
 
@@ -92,7 +92,7 @@ During a deploy, an old machine may take a job whose input has a new shape, and 
 
 ## Old rows
 
-What is done stays in the table, because it tells duplicates. `forget` removes what was done longer ago than this and no longer tells one. A job with `until: "forever"` always tells one, so it stays. A [webhook](webhooks.md) tells one for 90 days. What failed stays too, until you dismiss it.
+What is done stays in the table, because it tells duplicates. `forget` removes what was done longer ago than this and no longer tells one. A job with `until: "forever"` always tells one, so it stays. A [webhook](https://github.com/priemskiyyy/dock/blob/main/docs/webhooks.md) tells one for 90 days. What failed stays too, until you dismiss it.
 
 <!-- examples/guide/src/care.test.ts -->
 

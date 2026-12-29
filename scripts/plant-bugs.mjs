@@ -42,7 +42,6 @@ const TESTS = {
   // Over real clients, whose connections and locks nobody can fake.
   simulation: ["packages/core/src/testing", "packages/postgres/src/testing"],
   effect: ["packages/effect"],
-  dock: ["packages/dock"],
   cli: ["packages/cli"],
 };
 
@@ -132,10 +131,6 @@ const findTests = ({ file, tests }) => {
 
   if (file.startsWith("packages/core")) {
     return TESTS.core;
-  }
-
-  if (file.startsWith("packages/dock")) {
-    return TESTS.dock;
   }
 
   if (file.startsWith("packages/cli")) {
