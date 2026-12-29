@@ -19,6 +19,10 @@ import { workspace } from "./packages.mjs";
 //   pnpm test:bugs leaseJobs    those with this in the name of their file, or in their own
 
 const WORKERS = 3;
+
+// For a test that hangs. The slowest group takes up to 148 seconds on a slow runner of GitHub, and a test that failed may add its own 30 and the 60 of a hook.
+const LIMIT_IN_SECONDS = 300;
+
 const [mode, ...rest] = process.argv.slice(2);
 
 const TESTS = {
@@ -160,8 +164,7 @@ const runTests = (bug, words = []) => {
     {
       cwd: copy,
       encoding: "utf8",
-      // A test that failed may leave a transaction open, and to close its client then takes as long as a hook may.
-      timeout: 150_000,
+      timeout: LIMIT_IN_SECONDS * 1_000,
       env: { ...process.env, PBT_FAILURE_DIR: path.join(copy, "failures") },
     },
   );
@@ -181,12 +184,16 @@ const runTests = (bug, words = []) => {
     return { kind: "PASSED" };
   }
 
-  // When the time is over, the files that are done stand here, and the one that hangs is missing.
-  if (error !== undefined) {
+  // The files that are done stand here, and the one that was too slow or hangs is missing.
+  if (error?.code === "ETIMEDOUT") {
     return {
       kind: "BROKEN",
-      said: `${error.message}\n${stdout.slice(-2_000)}`,
+      said: `The tests were not over after ${LIMIT_IN_SECONDS} seconds.\n${stdout.slice(-2_000)}`,
     };
+  }
+
+  if (error !== undefined) {
+    return { kind: "BROKEN", said: error.message };
   }
 
   return { kind: "BROKEN", said: `${stdout}\n${stderr}`.trim().slice(-600) };
@@ -210,7 +217,10 @@ for (const tests of new Set(mine.map(findTests))) {
   const answer = runTests(mine.find((bug) => findTests(bug) === tests));
 
   if (answer.kind !== "PASSED") {
-    console.error(`${tests.join(" ")} fails without a bug, too.`, answer);
+    console.error(
+      `${tests.join(" ")} does not pass without a bug either.`,
+      answer,
+    );
     rmSync(copy, { recursive: true, force: true });
     process.exit(1);
   }
