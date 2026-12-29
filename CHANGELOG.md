@@ -4,6 +4,7 @@
 
 - Every store is a `PostgresStore` now. Its `query` asks your database in the transaction that it is given, or beside every one with `null`, so a library can keep [a table of its own](docs/postgres.md#a-table-of-a-library) over every client that Relay knows.
 - A transaction of another client is refused in words, and not with `client.query is not a function`.
+- With `pg`, a question that comes after its `finish` or `store.transaction` is refused, as with every other client. In 0.1.0 a write that nobody waited for went on after a transaction that was saved: outside of every transaction, or in that of somebody else, and it was gone when that one failed. Nobody heard of it. Now its promise, its callback or its stream gets the error. Node ends a process when nobody catches the error of a promise, so wait for every question.
 
 ## @priemskiyyy/relay 0.1.0 - 2026-12-28
 

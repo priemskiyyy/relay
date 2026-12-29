@@ -55,6 +55,20 @@ test("a rename that somebody is in the way of comes back later", async () => {
   expect(await listOrdered()).toEqual([{ task: "new", key: "a" }]);
 });
 
+test("a question that comes after its transaction is refused", async () => {
+  const ended: Prisma.TransactionClient[] = [];
+
+  await store.transaction(async (tx) => {
+    ended.push(tx);
+  });
+
+  for (const tx of ended) {
+    await expect(store.query("select 1 as one", [], tx)).rejects.toThrow();
+  }
+
+  expect(ended).toHaveLength(1);
+});
+
 test("a transaction that took too long says so", async () => {
   const hasty = new PrismaClient({
     adapter,

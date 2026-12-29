@@ -41,7 +41,7 @@ const driver: Driver<PoolClient> = {
 };
 ```
 
-Relay asks only for texts, numbers and booleans, so it does not matter how your client reads dates or big numbers. `transaction` has to throw when nothing was saved, and nobody may write on its connection after that. It should do `run` once. A client that tries it again on its own does what is in your `finish` twice, and with Effect that is an error.
+Relay asks only for texts, numbers and booleans, so it does not matter how your client reads dates or big numbers. `transaction` has to throw when nothing was saved, and nobody may write on its connection after that. The one above keeps to this only after an error. After a success the connection goes back to the pool, and a question that nobody waited for still writes on it, so wait for every one. `pg({ pool })` of Relay refuses it. `transaction` should do `run` once. A client that tries it again on its own does what is in your `finish` twice, and with Effect that is an error.
 
 ## Whether it works
 
