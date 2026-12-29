@@ -16,8 +16,8 @@ Dock has [a repository of its own](https://github.com/priemskiyyy/dock) now, and
 ## @priemskiyyy/relay 0.1.1 - 2026-12-30
 
 - Times and durations are read by [Noon](https://github.com/priemskiyyy/noon). It is bundled, so there is still nothing else to install.
-- When the clocks go forward and skip the time of an `every`, its run comes right after they did. `every("day", { at: "02:30", zone: "Europe/Berlin" })` runs at 03:00 in that night, and not at 03:30. While machines with 0.1.0 are there in such a night too, both may be done. All other runs come when they did before.
-- A part of a millisecond is rounded: `"2.01s"` is 2010 milliseconds, and not 2009.9999999999998.
+- When the clocks go forward and skip the time of an `every`, its run comes right after they did. `every("day", { at: "02:30", zone: "Europe/Berlin" })` runs at 03:00 in that night, and not at 03:30. While machines with 0.1.0 are there in such a night too, both may be done. When 0.1.1 takes over between the two, so from 03:00 to 03:30, the run of that night is lost. All other runs come when they did before.
+- A part of a millisecond is rounded: `"2.01s"` is 2010 milliseconds, and not 2009.9999999999998. An `every` with such a period, like `"1.1h"`, does its runs twice while machines with 0.1.0 are there too. Whole numbers and halves are the same in both versions.
 
 ## @priemskiyyy/relay-cli 0.2.0 - 2026-12-30
 
