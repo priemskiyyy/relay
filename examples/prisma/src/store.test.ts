@@ -69,6 +69,24 @@ test("a question that comes after its transaction is refused", async () => {
   expect(ended).toHaveLength(1);
 });
 
+test("a quoted `$5` stays, and a big number that is cast is read as with every client", async () => {
+  expect(
+    await store.query(
+      "select 'costs $5' as label, $1::text as value, count(*)::int as count, sum(big)::float8 as sum, max(big)::text as max from (values (5000000000::bigint), (1)) as numbers (big)",
+      ["v"],
+      null,
+    ),
+  ).toEqual([
+    {
+      label: "costs $5",
+      value: "v",
+      count: 2,
+      sum: 5_000_000_001,
+      max: "5000000000",
+    },
+  ]);
+});
+
 test("a transaction that took too long says so", async () => {
   const hasty = new PrismaClient({
     adapter,

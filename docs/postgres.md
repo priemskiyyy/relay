@@ -81,7 +81,11 @@ const createStock = <Transaction>(store: PostgresStore<Transaction>) => ({
 });
 ```
 
-`finish((tx) => stock.take("lamp", { tx }))` takes one lamp for a job, however often it is tried. `null` in the place of `tx` asks beside every transaction, and `store.transaction` begins one. Ask only for texts, numbers and booleans, for a date for example with `created::text`. Every client reads these in the same way.
+`finish((tx) => stock.take("lamp", { tx }))` takes one lamp for a job, however often it is tried. `null` in the place of `tx` asks beside every transaction, and `store.transaction` begins one. Three rules make every client answer in the same way:
+
+- **Ask only for texts, numbers and booleans, and cast the rest.** A date is `created::text`. `count(*)`, `sum` and every `bigint` or `numeric` need `::int`, `::float8` or `::text`: without it, `count(*)` is the text `"2"` with `pg`, the number `2` with PGlite and `2n` with Prisma 7.
+- **Ask one question per call.** With several statements in one text, each client does something else.
+- **Give a text with a `$1` in it as a value.** Drizzle counts a `$1` inside of quotes, too, when there is a value for it, and PostgreSQL refuses the question then.
 
 ## A connection that breaks
 

@@ -320,3 +320,12 @@ test("two transactions at the same time end each for itself", async () => {
   ]);
   await pool.end();
 });
+
+test("several statements in one question are an error that says so", async () => {
+  const { pool, store } = await openSingle("pg_several");
+
+  await expect(store.query("select 1; select 2", [], null)).rejects.toThrow(
+    "This text has several statements",
+  );
+  await pool.end();
+});
