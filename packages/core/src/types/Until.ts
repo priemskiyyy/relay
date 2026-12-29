@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 
 /**
  * Until when a second order of the same thing is the first one: until it starts, until it is done, for a time after it is done, or for good.

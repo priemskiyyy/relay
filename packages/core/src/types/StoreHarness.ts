@@ -1,4 +1,4 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import type { RelayStore } from "src/types/RelayStore";
 
 /**

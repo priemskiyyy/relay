@@ -1,7 +1,7 @@
 import { memory } from "src/testing/memory";
 import { simulate } from "src/testing/simulate";
 import { createMailbox } from "src/testing/simulation/createMailbox.fixture";
-import type { Duration } from "src/types/Duration";
+import type { Duration } from "@priemskiyyy/noon";
 import { every } from "src/utils/every";
 import { job } from "src/utils/job";
 import { Relay } from "src/utils/Relay";

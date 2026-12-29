@@ -451,8 +451,8 @@ export const BUGS = [
   {
     name: "a run is planned for the moment in which it is planned",
     file: core("internal/getNextRun"),
-    find: "moment > now",
-    plant: "moment >= now",
+    find: "now: () => now",
+    plant: "now: () => now - 1",
   },
   {
     name: "a name may belong to two jobs",
@@ -1220,10 +1220,16 @@ export const BUGS = [
     plant: "const MOST_DOUBLINGS = 2_000;",
   },
   {
-    name: "a run that the clocks move behind midnight is left out",
+    name: "a weekday comes every day",
     file: core("internal/getNextRun"),
-    find: "return findRun(-1);",
-    plant: "return findRun(0);",
+    find: "place.next(time, { on: day })",
+    plant: "place.next(time)",
+  },
+  {
+    name: "a time without its zero is refused",
+    file: core("internal/readClock"),
+    find: "/^\\d:/",
+    plant: "/^\\d\\d:/",
   },
   {
     name: "a handler of a class loses its this",

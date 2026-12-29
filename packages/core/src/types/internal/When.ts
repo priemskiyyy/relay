@@ -1,10 +1,10 @@
-import type { Weekday } from "src/types/Weekday";
+import type { Clock, Weekday } from "@priemskiyyy/noon";
 
 export type When =
   | { kind: "period"; length: number }
   | {
       kind: "clock";
       day: "day" | Weekday;
-      time: { hour: number; minute: number };
+      time: Clock;
       zone: string;
     };

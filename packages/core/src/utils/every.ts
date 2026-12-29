@@ -1,12 +1,11 @@
-import type { Duration } from "src/types/Duration";
+import type { Duration, Weekday } from "@priemskiyyy/noon";
+import { is } from "@priemskiyyy/noon";
 import type { When } from "src/types/internal/When";
 import type { Retry } from "src/types/Retry";
 import type { Schedule } from "src/types/Schedule";
 import type { ScheduleOptions } from "src/types/ScheduleOptions";
-import type { Weekday } from "src/types/Weekday";
 import { createConfigurationError } from "src/utils/internal/createConfigurationError";
 import { createRules } from "src/utils/internal/createRules";
-import { getWallClock } from "src/utils/internal/getWallClock";
 import { readClock } from "src/utils/internal/readClock";
 import { readRun } from "src/utils/internal/readRun";
 import { toMilliseconds } from "src/utils/internal/toMilliseconds";
@@ -20,17 +19,6 @@ type Clock = { at: `${number}:${number}`; zone: string };
 
 const isDay = (period: "day" | Weekday | Duration): period is "day" | Weekday =>
   period.endsWith("day");
-
-const assertZone = (zone: string) => {
-  try {
-    getWallClock(zone, 0);
-  } catch (error) {
-    throw createConfigurationError(
-      `"${zone}" is not a time zone. Write "Europe/Berlin" or "UTC".`,
-      { cause: error },
-    );
-  }
-};
 
 const toWhen = (
   period: "day" | Weekday | Duration,
@@ -52,7 +40,11 @@ const toWhen = (
     );
   }
 
-  assertZone(zone);
+  if (!is.zone(zone)) {
+    throw createConfigurationError(
+      `"${zone}" is not a time zone. Write "Europe/Berlin" or "UTC".`,
+    );
+  }
 
   return { kind: "clock", day: period, time: readClock(at), zone };
 };
